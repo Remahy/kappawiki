@@ -1,0 +1,19 @@
+
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  importFileExtension = "ts"
+}
+
+model WhitelistedAccounts {
+  id String @id @default(cuid())
+
+  provider          String
+  providerAccountId String
+
+  @@unique([provider, providerAccountId])
+}
