@@ -14,6 +14,8 @@ export default defineConfig({
 			adapter: adapter(),
 		}),
 	],
+	// 5173 is used by forsen.wiki.
+	server: { port: 5174, strictPort: true },
 	test: {
 		include: ['{src,scripts}/**/*.test.ts'],
 	},
