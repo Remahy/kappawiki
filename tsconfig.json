@@ -3,5 +3,5 @@
 	"compilerOptions": {
 		"strict": true
 	},
-	"include": ["src", "scripts", "eslint.config.js", "vite.config.ts"]
+	"include": ["src", "scripts", "eslint.config.js", "prisma.config.ts", "vite.config.ts"]
 }
