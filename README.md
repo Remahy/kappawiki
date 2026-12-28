@@ -41,6 +41,15 @@ docker compose up -d --build
 
 This starts the site, its database and Caddy, which gets the certificate. To update, run `git pull` and `docker compose up -d --build`. Migrations run when the site starts.
 
+### Sharing a server with a wiki
+
+Only one Caddy can use ports 80 and 443. If [wiki](https://github.com/Remahy/forsenwiki) runs on the same server, its Caddy can serve kappa.wiki too:
+
+1. Set `KAPPA_DOMAIN=kappa.wiki` in wiki's `.env` and run `docker compose up -d caddy` there.
+2. Uncomment `COMPOSE_FILE` in the `.env` of this repository, before `docker compose up`.
+
+To move to another server later, comment it out again.
+
 ## Banning someone
 
 `/bans` bans someone from every wiki: they are logged out everywhere and can't log in again. Only admins can open it. To become one, log in on the site first, then run this in the same place as `register-wikis` below:
