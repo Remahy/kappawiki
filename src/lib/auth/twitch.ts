@@ -26,10 +26,12 @@ export const twitch = ({ clientId, clientSecret, errorURL, isWhitelisted }: Twit
 		providerId: 'twitch',
 		clientId,
 		clientSecret,
+		// https://dev.twitch.tv/docs/authentication/getting-tokens-oauth/#authorization-code-grant-flow
 		authorizationUrl: 'https://id.twitch.tv/oauth2/authorize?scope=',
 		tokenUrl: 'https://id.twitch.tv/oauth2/token',
 		overrideUserInfo: true,
 		async getUserInfo({ accessToken }) {
+			// https://dev.twitch.tv/docs/api/reference/users#get-users
 			const res = await fetch('https://api.twitch.tv/helix/users', {
 				headers: { Authorization: `Bearer ${accessToken}`, 'Client-Id': clientId },
 			});
