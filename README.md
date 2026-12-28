@@ -30,6 +30,16 @@ npm run check
 npm test
 ```
 
+## Banning someone
+
+`/bans` bans someone from every wiki: they are logged out everywhere and can't log in again. Only admins can open it. To become one, log in on the site first, then run this in the same place as `register-wikis` below:
+
+```sh
+npm run make-admin <Twitch ID>
+```
+
+The Twitch ID is `accountId` in the `account` table.
+
 ## Registering a wiki
 
 Wikis can only log people in through kappa.wiki after they have been registered:

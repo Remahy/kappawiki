@@ -36,9 +36,7 @@
 
 <Head title="Bans" />
 
-<h1>Bans</h1>
-<p>Bans someone from every wiki.</p>
-<p>Note: To be used for spam bots.</p>
+<h1>Ban spam bots</h1>
 <form class="flex flex-wrap justify-center gap-4">
 	<input
 		name="search"
