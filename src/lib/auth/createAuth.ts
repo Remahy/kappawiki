@@ -3,6 +3,7 @@ import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { admin, genericOAuth, jwt } from 'better-auth/plugins';
 import type { PrismaClient } from '../../generated/prisma/client.ts';
+import { accountRemoval } from './accountRemoval.ts';
 import { twitch } from './twitch.ts';
 import { getWikiLoginOptions } from './wikiLogin.ts';
 
@@ -52,6 +53,7 @@ export const createAuth = ({
 			'/admin/update-user',
 			'/change-email',
 			'/change-password',
+			'/delete-user/callback',
 			'/get-access-token',
 			'/link-social',
 			'/list-accounts',
@@ -87,7 +89,11 @@ export const createAuth = ({
 		],
 		session: { expiresIn: 60 * DAY_IN_SECONDS },
 		account: { accountLinking: { enabled: false } },
-		advanced: { ipAddress: { ipAddressHeaders: ['x-real-ip'] } },
+		advanced: {
+			// Better Auth turns this check off in tests.
+			disableOriginCheck: false,
+			ipAddress: { ipAddressHeaders: ['x-real-ip'] },
+		},
 		onAPIError: { errorURL },
 		rateLimit: {
 			// A wiki sends these for everyone who uses it, all from one address.
@@ -122,6 +128,7 @@ export const createAuth = ({
 							?.accountId,
 				})
 			),
+			accountRemoval(),
 		],
 	});
 };

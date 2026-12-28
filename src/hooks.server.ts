@@ -1,0 +1,17 @@
+import type { ServerInit } from '@sveltejs/kit/hooks';
+import { auth } from '#lib/auth.server.ts';
+
+const FIVE_MINUTES_IN_MS = 5 * 60 * 1000;
+
+const deliverPurges = async () => {
+	try {
+		await auth.api.deliverPurges();
+	} catch (err) {
+		console.error('Could not deliver account deletions.', err);
+	}
+};
+
+// https://svelte.dev/docs/kit/hooks#init
+export const init: ServerInit = () => {
+	setInterval(() => void deliverPurges(), FIVE_MINUTES_IN_MS).unref();
+};

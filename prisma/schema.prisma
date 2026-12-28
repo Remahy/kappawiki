@@ -157,6 +157,8 @@ model OauthClient {
   oauthaccesstokens                OauthAccessToken[]
   oauthconsents                    OauthConsent[]
 
+  pendingpurges PendingPurge[]
+
   @@unique([clientId])
   @@index([userId])
   @@map("oauthClient")
@@ -284,4 +286,15 @@ model OauthClientAssertion {
   expiresAt DateTime
 
   @@map("oauthClientAssertion")
+}
+
+model PendingPurge {
+  id          String      @id
+  clientId    String
+  oauthclient OauthClient @relation(fields: [clientId], references: [clientId], onDelete: Cascade)
+  subject     String
+  requestedAt DateTime
+
+  @@index([clientId])
+  @@map("pendingPurge")
 }

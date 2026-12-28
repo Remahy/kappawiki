@@ -19,7 +19,7 @@ Then start a dev server:
 npm run dev
 ```
 
-After changing Better Auth's plugins, run `npm run auth:generate` and `npm run prisma:migrate-dev`.
+After changing Better Auth's plugins, run `npm run auth:generate`, `npm run prisma:migrate-dev` and `npm run prisma:generate`.
 
 Before you commit:
 
