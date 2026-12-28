@@ -85,6 +85,18 @@ test('leaves no admin behind, and no wiki belongs to one', async () => {
 	expect(db.oauthClient[0].userId ?? null).toBeNull();
 });
 
+test('works after a run that was cut off', async () => {
+	const { auth, db } = createTestAuth();
+	const { internalAdapter } = await auth.$context;
+	await internalAdapter.createUser(
+		{ name: 'x', email: 'wiki-registration@users.kappa.invalid', role: 'admin' },
+		{ method: 'admin' }
+	);
+
+	expect(await registerWikis(auth, [FORSEN])).toHaveLength(1);
+	expect(db.user).toEqual([]);
+});
+
 test('logs in on two wikis, and logs out of both at once', async () => {
 	const testAuth = createTestAuth();
 	const { auth, logIn, send, sendToWiki } = testAuth;
