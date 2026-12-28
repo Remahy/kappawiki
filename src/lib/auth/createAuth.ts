@@ -123,6 +123,7 @@ export const createAuth = ({
 			}),
 			oauthProvider(
 				getWikiLoginOptions({
+					isLocal: new URL(origin).hostname === 'localhost',
 					getTwitchId: async (userId) =>
 						(await prisma.account.findFirst({ where: { userId, providerId: 'twitch' } }))
 							?.accountId,
