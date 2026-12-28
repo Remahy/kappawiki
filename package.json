@@ -20,6 +20,7 @@
 		"prisma:generate": "prisma generate",
 		"prisma:migrate-dev": "prisma migrate dev",
 		"prisma:migrate-deploy": "prisma migrate deploy",
+		"make-admin": "node scripts/makeAdmin.ts",
 		"register-wikis": "node scripts/registerWikis.ts"
 	},
 	"engines": {
