@@ -9,7 +9,7 @@ Create an application at https://dev.twitch.tv/console with the redirect URL `ht
 ```sh
 npm install
 cp .env.development.example .env # then fill it in
-podman compose up -d # or docker compose
+podman compose up -d postgres # or docker compose
 npm run prisma:migrate-deploy
 ```
 
@@ -29,6 +29,26 @@ npm run lint
 npm run check
 npm test
 ```
+
+## Deploying
+
+Point the domain at the server, and create an application at https://dev.twitch.tv/console with the redirect URL `https://kappa.wiki/api/auth/callback/twitch`. Then:
+
+```sh
+cp .env.production.example .env # then fill it in
+docker compose up -d --build
+```
+
+This starts the site, its database and Caddy, which gets the certificate. To update, run `git pull` and `docker compose up -d --build`. Migrations run when the site starts.
+
+### Sharing a server with a wiki
+
+Only one Caddy can use ports 80 and 443. If [wiki](https://github.com/Remahy/forsenwiki) runs on the same server, its Caddy can serve kappa.wiki too:
+
+1. Set `KAPPA_DOMAIN=kappa.wiki` in wiki's `.env` and run `docker compose up -d caddy` there.
+2. Uncomment `COMPOSE_FILE` in the `.env` of this repository, before `docker compose up`.
+
+To move to another server later, comment it out again.
 
 ## Banning someone
 
