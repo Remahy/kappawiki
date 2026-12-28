@@ -16,6 +16,8 @@ export default defineConfig({
 	],
 	// 5173 is used by forsen.wiki.
 	server: { port: 5174, strictPort: true },
+	// Vite bundles better-auth. Without this, the plugin loads a second copy that knows nothing of the first.
+	ssr: { noExternal: ['@better-auth/oauth-provider'] },
 	test: {
 		include: ['{src,scripts}/**/*.test.ts'],
 	},

@@ -29,3 +29,26 @@ npm run lint
 npm run check
 npm test
 ```
+
+## Registering a wiki
+
+Wikis can only log people in through kappa.wiki after they have been registered:
+
+1. Add the wiki to `src/lib/wikis.ts` and deploy.
+2. On the server, with the same environment variables as the site, run:
+
+   ```sh
+   npm run register-wikis
+   ```
+
+   If kappa.wiki runs in Docker, run it inside the container, which already has the variables:
+
+   ```sh
+   docker compose exec kappawiki npm run register-wikis
+   ```
+
+3. Copy `AUTH_KAPPA_ID` and `AUTH_KAPPA_SECRET` from the output to the wiki's own `.env`. The secret is only shown once.
+
+The script writes to the database in `DATABASE_URL`, so run the migrations first. The site doesn't have to be running.
+
+When a wiki's address changes, update the list, deploy and run the script again. The ID and secret stay the same. Addresses must start with `https://`.
