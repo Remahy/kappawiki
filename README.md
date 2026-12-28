@@ -9,7 +9,7 @@ Create an application at https://dev.twitch.tv/console with the redirect URL `ht
 ```sh
 npm install
 cp .env.development.example .env # then fill it in
-podman compose up -d # or docker compose
+podman compose up -d postgres # or docker compose
 npm run prisma:migrate-deploy
 ```
 
@@ -29,6 +29,17 @@ npm run lint
 npm run check
 npm test
 ```
+
+## Deploying
+
+Point the domain at the server, and create an application at https://dev.twitch.tv/console with the redirect URL `https://kappa.wiki/api/auth/callback/twitch`. Then:
+
+```sh
+cp .env.production.example .env # then fill it in
+docker compose up -d --build
+```
+
+This starts the site, its database and Caddy, which gets the certificate. To update, run `git pull` and `docker compose up -d --build`. Migrations run when the site starts.
 
 ## Banning someone
 
