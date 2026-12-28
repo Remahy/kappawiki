@@ -1,0 +1,12 @@
+.git
+.vscode
+node_modules
+/build
+/.svelte-kit
+/src/generated
+.env
+.env.*
+docker-compose*.yaml
+Dockerfile*
+Caddyfile
+README.md
