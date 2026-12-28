@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
+	import { resolve } from '$app/paths';
 	import { authClient } from '#lib/authClient.ts';
 	import Accounts from '#lib/components/Accounts.svelte';
 	import Button from '#lib/components/Button.svelte';
@@ -21,6 +22,9 @@
 {#if data.user}
 	<p>Logged in as <b>{data.user.name}</b></p>
 	<Button onclick={logOut}>Log out</Button>
+	{#if data.user.isAdmin}
+		<a href={resolve('/bans')} class="underline">Bans</a>
+	{/if}
 	<Accounts wikis={data.user.wikis} />
 {:else}
 	<p>Home of the streamer wikis.</p>

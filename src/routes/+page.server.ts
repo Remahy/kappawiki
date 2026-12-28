@@ -37,5 +37,6 @@ export const load: PageServerLoad = async ({ request }) => {
 		return { user: null };
 	}
 
-	return { user: { name: session.user.name, wikis: await getWikis(session.user.id) } };
+	const { id, name, role } = session.user;
+	return { user: { name, isAdmin: role === 'admin', wikis: await getWikis(id) } };
 };
