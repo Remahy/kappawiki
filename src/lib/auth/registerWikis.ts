@@ -12,16 +12,23 @@ const getMetadata = ({ name, url }: Wiki) => ({
 	enable_end_session: true,
 });
 
+const ADMIN_EMAIL = 'wiki-registration@users.kappa.invalid';
+
 /** Only an admin can register wikis, so this makes one and removes it again. */
 const withAdmin = async <T>(
 	auth: ReturnType<typeof createAuth>,
 	run: (headers: Headers) => Promise<T>
 ) => {
 	const { authCookies, internalAdapter, secret } = await auth.$context;
+	// Still there if an earlier run was cut off.
+	const leftover = await internalAdapter.findUserByEmail(ADMIN_EMAIL);
+	if (leftover) {
+		await internalAdapter.deleteUser(leftover.user.id);
+	}
 	const { id } = await internalAdapter.createUser(
 		{
 			name: 'Wiki registration',
-			email: 'wiki-registration@users.kappa.invalid',
+			email: ADMIN_EMAIL,
 			role: 'admin',
 		},
 		{ method: 'admin' }

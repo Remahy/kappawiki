@@ -40,6 +40,7 @@ export const createTestAuth = () => {
 		oauthRefreshToken: [] as Row[],
 		oauthConsent: [] as Row[],
 		oauthClientAssertion: [] as Row[],
+		pendingPurge: [] as Row[],
 	};
 
 	vi.stubGlobal('fetch', async (input: string | URL | Request, init?: RequestInit) => {

@@ -92,10 +92,10 @@ test('only has these public endpoints', () => {
 	expect(paths.sort()).toEqual([
 		'/callback/:id',
 		'/delete-user',
-		'/delete-user/callback',
 		'/error',
 		'/get-session',
 		'/jwks',
+		'/leave-wiki',
 		'/list-sessions',
 		'/oauth2/authorize',
 		'/oauth2/end-session',

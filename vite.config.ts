@@ -8,6 +8,7 @@ export default defineConfig({
 		tailwindcss(),
 		sveltekit({
 			compilerOptions: {
+				// https://github.com/sveltejs/cli/blob/main/packages/sv/src/create/templates/minimal/vite.config.ts
 				runes: ({ filename }) =>
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true,
 			},

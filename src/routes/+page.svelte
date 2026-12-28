@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { invalidateAll } from '$app/navigation';
 	import { authClient } from '#lib/authClient.ts';
+	import Accounts from '#lib/components/Accounts.svelte';
 	import Button from '#lib/components/Button.svelte';
 	import Head from '#lib/components/Head.svelte';
 	import LoginButton from '#lib/components/LoginButton.svelte';
@@ -17,9 +18,10 @@
 <Head description="Home of the streamer wikis." />
 
 <h1>KappaWiki</h1>
-{#if data.name}
-	<p>Logged in as <b>{data.name}</b></p>
+{#if data.user}
+	<p>Logged in as <b>{data.user.name}</b></p>
 	<Button onclick={logOut}>Log out</Button>
+	<Accounts wikis={data.user.wikis} />
 {:else}
 	<p>Home of the streamer wikis.</p>
 	<LoginButton />

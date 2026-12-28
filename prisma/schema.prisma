@@ -18,6 +18,8 @@ model WhitelistedAccounts {
   @@unique([provider, providerAccountId])
 }
 
+// User, Session, Account and Verification: https://better-auth.com/docs/concepts/database#core-schema
+
 model User {
   id            String    @id
   name          String
@@ -29,6 +31,7 @@ model User {
   sessions      Session[]
   accounts      Account[]
 
+  // https://better-auth.com/docs/plugins/admin#schema
   role               String?
   banned             Boolean?            @default(false)
   banReason          String?
@@ -53,6 +56,7 @@ model Session {
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  // https://better-auth.com/docs/plugins/admin#schema
   impersonatedBy     String?
   oauthrefreshtokens OauthRefreshToken[]
   oauthaccesstokens  OauthAccessToken[]
@@ -94,6 +98,8 @@ model Verification {
   @@map("verification")
 }
 
+// https://better-auth.com/docs/plugins/jwt#schema
+
 model Jwks {
   id         String    @id
   publicKey  String
@@ -105,6 +111,8 @@ model Jwks {
 
   @@map("jwks")
 }
+
+// All Oauth models: https://better-auth.com/docs/plugins/oauth-provider/reference#schema
 
 model OauthClient {
   id                               String                @id
@@ -148,6 +156,8 @@ model OauthClient {
   oauthrefreshtokens               OauthRefreshToken[]
   oauthaccesstokens                OauthAccessToken[]
   oauthconsents                    OauthConsent[]
+
+  pendingpurges PendingPurge[]
 
   @@unique([clientId])
   @@index([userId])
@@ -276,4 +286,15 @@ model OauthClientAssertion {
   expiresAt DateTime
 
   @@map("oauthClientAssertion")
+}
+
+model PendingPurge {
+  id          String      @id
+  clientId    String
+  oauthclient OauthClient @relation(fields: [clientId], references: [clientId], onDelete: Cascade)
+  subject     String
+  requestedAt DateTime
+
+  @@index([clientId])
+  @@map("pendingPurge")
 }

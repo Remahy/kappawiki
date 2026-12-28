@@ -8,6 +8,7 @@ import ts from 'typescript-eslint';
 
 const gitignorePath = path.resolve(import.meta.dirname, '.gitignore');
 
+// Based on https://svelte.dev/docs/cli/eslint
 export default defineConfig(
 	includeIgnoreFile(gitignorePath),
 	js.configs.recommended,
