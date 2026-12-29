@@ -70,7 +70,7 @@ To move to another server later, comment it out again.
 
 ## Banning someone
 
-`/bans` bans someone from every wiki: they are logged out everywhere and can't log in again. Only admins can open it. To become one, log in on the site first, then run this in the same place as `register-wikis` below:
+`/bans` bans someone on every wiki: they can still log in, but not change anything. They can see the reason. The ban stays if they delete their account. Only admins can open the page. To become one, log in on the site first, then run this in the same place as `register-wikis` below:
 
 ```sh
 npm run make-admin <Twitch ID>

@@ -1,85 +1,92 @@
+import { createHash } from 'node:crypto';
 import { afterEach, expect, test, vi } from 'vitest';
+import { createTestAuth, ORIGIN } from './auth.fixtures.ts';
 import { registerWikis } from './registerWikis.ts';
-import { createTestAuth, getTwitchUser, ORIGIN } from './auth.fixtures.ts';
 
 afterEach(() => {
 	vi.unstubAllGlobals();
 });
 
-const createWithAdmin = async () => {
+const BAN = { twitchId: '1001', reason: 'Spam bot' };
+
+const createWithWiki = async () => {
 	const testAuth = createTestAuth();
-	const { db, logIn, twitch } = testAuth;
-	const admin = await logIn();
-	db.user[0].role = 'admin';
-
-	twitch.user = getTwitchUser({ id: '1002', login: 'spam_bot' });
-	const bot = await logIn();
-	const botId = db.user[1].id as string;
-
-	return { ...testAuth, adminCookie: admin.cookie, botCookie: bot.cookie, botId };
-};
-
-test('a ban ends every login, tells the wikis and stops new logins', async () => {
-	const { adminCookie, auth, botCookie, botId, db, logIn, sendToWiki } = await createWithAdmin();
-	const [{ clientId }] = await registerWikis(auth, [
+	const { auth, db, logIn, send } = testAuth;
+	const [{ clientId, clientSecret }] = await registerWikis(auth, [
 		{ name: 'forsen.wiki', url: 'https://forsen.wiki' },
 	]);
-	const { id: sessionId } = db.session.find(({ userId }) => userId === botId)!;
-	db.oauthAccessToken.push({
-		id: 'token',
-		clientId,
-		userId: botId,
-		sessionId,
-		scopes: ['openid'],
-		createdAt: new Date(),
-		expiresAt: new Date(Date.now() + 60_000),
+	const { cookie } = await logIn();
+
+	const logInToWiki = () =>
+		db.oauthAccessToken.splice(0, Infinity, {
+			id: 'token',
+			token: createHash('sha256').update('token').digest('base64url'),
+			clientId,
+			userId: db.user[0].id,
+			sessionId: db.session[0].id,
+			scopes: ['openid'],
+			createdAt: new Date(),
+			expiresAt: new Date(Date.now() + 60_000),
+		});
+	logInToWiki();
+
+	const checkLogin = async () => {
+		const res = await send('/api/auth/oauth2/introspect', {
+			method: 'POST',
+			headers: {
+				authorization: `Basic ${btoa(`${clientId}:${clientSecret}`)}`,
+				'content-type': 'application/x-www-form-urlencoded',
+			},
+			body: 'token=token&token_type_hint=access_token',
+		});
+
+		return (await res.json()) as Record<string, unknown>;
+	};
+
+	return { ...testAuth, checkLogin, cookie, logInToWiki };
+};
+
+test('a wiki hears about a ban and its reason when it checks a login', async () => {
+	const { checkLogin, db } = await createWithWiki();
+
+	const before = await checkLogin();
+	expect(before.active).toBe(true);
+	expect(before).not.toHaveProperty('banned');
+
+	db.ban.push(BAN);
+	expect(await checkLogin()).toMatchObject({
+		active: true,
+		banned: true,
+		ban_reason: 'Spam bot',
 	});
 
-	await auth.api.banUser({
-		headers: new Headers({ cookie: adminCookie }),
-		body: { userId: botId, banReason: 'Spam bot' },
-	});
-	expect(db.user[1]).toMatchObject({
-		banReason: 'Spam bot',
-		bannedAt: expect.any(Date) as Date,
-		bannedById: db.user[0].id,
-	});
+	db.ban.pop();
+	expect(await checkLogin()).not.toHaveProperty('banned');
+});
 
-	expect(await auth.api.getSession({ headers: new Headers({ cookie: botCookie }) })).toBeNull();
-	await vi.waitFor(() =>
-		expect(sendToWiki.mock.calls.map(([url]) => url)).toEqual([
-			'https://forsen.wiki/backchannel-logout',
-		])
-	);
+test('banned people can still log in', async () => {
+	const { db, logIn } = createTestAuth();
+	db.ban.push(BAN);
 
 	const { callback } = await logIn();
-	const errorURL = new URL(callback.headers.get('location') ?? '');
-	expect(errorURL.origin + errorURL.pathname).toBe(`${ORIGIN}/login-error`);
-	expect(errorURL.searchParams.get('error')).toBe('BANNED_USER');
-	expect(errorURL.href).not.toContain('Spam');
-	expect(db.session.filter(({ userId }) => userId === botId)).toEqual([]);
+
+	expect(callback.headers.get('location')).toBe('/');
+	expect(db.session).toHaveLength(1);
 });
 
-test('people can log in again after an unban', async () => {
-	const { adminCookie, auth, botId, db, logIn } = await createWithAdmin();
-	const headers = new Headers({ cookie: adminCookie });
-	await auth.api.banUser({ headers, body: { userId: botId } });
-	await auth.api.unbanUser({ headers, body: { userId: botId } });
-	expect(db.user[1]).toMatchObject({ bannedAt: null, bannedById: null });
+test('a ban stays after deleting the account', async () => {
+	const { checkLogin, cookie, db, logIn, logInToWiki, send } = await createWithWiki();
+	db.ban.push(BAN);
+
+	const res = await send('/api/auth/delete-user', {
+		method: 'POST',
+		headers: { cookie, origin: ORIGIN },
+		body: '{}',
+	});
+	expect(res.status).toBe(200);
+	expect(db.user).toEqual([]);
 
 	await logIn();
-
-	expect(db.session.filter(({ userId }) => userId === botId)).toHaveLength(1);
-});
-
-test('only an admin can ban', async () => {
-	const { auth, botCookie, db } = await createWithAdmin();
-
-	await expect(
-		auth.api.banUser({
-			headers: new Headers({ cookie: botCookie }),
-			body: { userId: db.user[0].id },
-		})
-	).rejects.toMatchObject({ status: 'FORBIDDEN' });
-	expect(db.user[0].banned).not.toBe(true);
+	logInToWiki();
+	expect(await checkLogin()).toMatchObject({ active: true, banned: true });
 });

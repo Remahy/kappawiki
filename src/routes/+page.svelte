@@ -21,6 +21,9 @@
 <h1>KappaWiki</h1>
 {#if data.user}
 	<p>Logged in as <b>{data.user.name}</b></p>
+	{#if data.user.banReason}
+		<p>You are banned on all wikis. Reason: {data.user.banReason}</p>
+	{/if}
 	<Button onclick={logOut}>Log out</Button>
 	{#if data.user.isAdmin}
 		<a href={resolve('/bans')} class="underline">Bans</a>

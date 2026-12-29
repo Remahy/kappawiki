@@ -1,44 +1,67 @@
 import { error } from '@sveltejs/kit';
 import type { Prisma } from '../../generated/prisma/client.ts';
 import { auth } from '#lib/auth.server.ts';
+import { getBan } from '#lib/auth/bans.ts';
 import { getDateText } from '#lib/dateText.ts';
 import prisma from '#lib/prisma.server.ts';
 import type { Actions, PageServerLoad } from './$types';
 
-const checkIsAdmin = async (request: Request) => {
+const getAdminId = async (request: Request) => {
 	const session = await auth.api.getSession({
 		headers: request.headers,
 		query: { disableRefresh: true },
 	});
 
-	if (session?.user.role !== 'admin') {
+	if (session?.user.role !== 'admin' || (await getBan(prisma, session.user.id))) {
 		error(404, 'Not Found');
 	}
+
+	return session.user.id;
 };
 
-const getPeople = async (where: Prisma.UserWhereInput) => {
-	const users = await prisma.user.findMany({
-		where,
-		orderBy: { name: 'asc' },
-		select: {
-			id: true,
-			name: true,
-			banned: true,
-			banReason: true,
-			bannedAt: true,
-			bannedBy: { select: { name: true } },
-			accounts: { select: { accountId: true } },
-		},
+const getAccounts = (where: Prisma.AccountWhereInput) =>
+	prisma.account.findMany({
+		where: { ...where, providerId: 'twitch' },
+		orderBy: { user: { name: 'asc' } },
+		select: { accountId: true, user: { select: { name: true } } },
 	});
 
-	return users.map(({ id, name, banned, banReason, bannedAt, bannedBy, accounts }) => ({
-		id,
-		name,
-		isBanned: Boolean(banned),
-		banReason,
-		bannedAt: bannedAt && getDateText(bannedAt),
-		bannedBy: bannedBy?.name,
-		twitchId: accounts[0]?.accountId,
+const getBans = async (where: Prisma.BanWhereInput = {}) => {
+	const bans = await prisma.ban.findMany({
+		where,
+		orderBy: { createdAt: 'desc' },
+		include: { bannedBy: { select: { name: true } } },
+	});
+
+	return bans.map(({ twitchId, reason, createdAt, bannedBy }) => ({
+		twitchId,
+		reason,
+		date: getDateText(createdAt),
+		by: bannedBy?.name,
+	}));
+};
+
+const findPeople = async (search: string) => {
+	const accounts = await getAccounts({
+		OR: [{ user: { name: { equals: search, mode: 'insensitive' } } }, { accountId: search }],
+	});
+	const bans = await getBans({ twitchId: { in: accounts.map(({ accountId }) => accountId) } });
+
+	return accounts.map(({ accountId, user }) => ({
+		twitchId: accountId,
+		name: user.name,
+		ban: bans.find(({ twitchId }) => twitchId === accountId),
+	}));
+};
+
+const getBanned = async () => {
+	const bans = await getBans();
+	const accounts = await getAccounts({ accountId: { in: bans.map(({ twitchId }) => twitchId) } });
+
+	return bans.map((ban) => ({
+		twitchId: ban.twitchId,
+		name: accounts.find(({ accountId }) => accountId === ban.twitchId)?.user.name,
+		ban,
 	}));
 };
 
@@ -53,38 +76,38 @@ const getText = (formData: FormData, name: string) => {
 };
 
 export const load: PageServerLoad = async ({ request, url }) => {
-	await checkIsAdmin(request);
+	await getAdminId(request);
 
 	const search = url.searchParams.get('search')?.trim() ?? '';
 
 	return {
 		search,
-		found: search
-			? await getPeople({
-					OR: [
-						{ name: { equals: search, mode: 'insensitive' } },
-						{ accounts: { some: { providerId: 'twitch', accountId: search } } },
-					],
-				})
-			: [],
-		banned: await getPeople({ banned: true }),
+		found: search ? await findPeople(search) : [],
+		banned: await getBanned(),
 	};
 };
 
 export const actions: Actions = {
 	ban: async ({ request }) => {
-		await checkIsAdmin(request);
+		const bannedById = await getAdminId(request);
 		const formData = await request.formData();
-		await auth.api.banUser({
-			headers: request.headers,
-			body: { userId: getText(formData, 'userId'), banReason: getText(formData, 'reason') },
+		const twitchId = getText(formData, 'twitchId');
+		const reason = getText(formData, 'reason');
+
+		if (await prisma.account.findFirst({ where: { userId: bannedById, accountId: twitchId } })) {
+			error(400, 'You cannot ban yourself.');
+		}
+
+		await prisma.ban.upsert({
+			where: { twitchId },
+			create: { twitchId, reason, bannedById },
+			update: { reason, bannedById },
 		});
 	},
 	unban: async ({ request }) => {
-		await checkIsAdmin(request);
-		await auth.api.unbanUser({
-			headers: request.headers,
-			body: { userId: getText(await request.formData(), 'userId') },
+		await getAdminId(request);
+		await prisma.ban.deleteMany({
+			where: { twitchId: getText(await request.formData(), 'twitchId') },
 		});
 	},
 };

@@ -1,10 +1,10 @@
 import { oauthProvider } from '@better-auth/oauth-provider';
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
-import { admin, genericOAuth, jwt } from 'better-auth/plugins';
+import { genericOAuth, jwt } from 'better-auth/plugins';
 import type { PrismaClient } from '../../generated/prisma/client.ts';
 import { accountRemoval } from './accountRemoval.ts';
-import { banRecord } from './banRecord.ts';
+import { getBan } from './bans.ts';
 import { twitch } from './twitch.ts';
 import { getWikiLoginOptions } from './wikiLogin.ts';
 
@@ -37,21 +37,6 @@ export const createAuth = ({
 		// The name and picture come from Twitch, and the wikis trust them.
 		disabledPaths: [
 			'/account-info',
-			'/admin/ban-user',
-			'/admin/create-user',
-			'/admin/get-user',
-			'/admin/has-permission',
-			'/admin/impersonate-user',
-			'/admin/list-user-sessions',
-			'/admin/list-users',
-			'/admin/remove-user',
-			'/admin/revoke-user-session',
-			'/admin/revoke-user-sessions',
-			'/admin/set-role',
-			'/admin/set-user-password',
-			'/admin/stop-impersonating',
-			'/admin/unban-user',
-			'/admin/update-user',
 			'/change-email',
 			'/change-password',
 			'/delete-user/callback',
@@ -89,6 +74,7 @@ export const createAuth = ({
 			'/verify-password',
 		],
 		session: { expiresIn: 60 * DAY_IN_SECONDS },
+		user: { additionalFields: { role: { type: 'string', required: false, input: false } } },
 		account: { accountLinking: { enabled: false }, updateAccountOnSignIn: false },
 		databaseHooks: {
 			account: {
@@ -122,8 +108,6 @@ export const createAuth = ({
 			},
 		},
 		plugins: [
-			admin(),
-			banRecord(),
 			jwt({ disableSettingJwtHeader: true }),
 			genericOAuth({
 				config: [
@@ -146,6 +130,7 @@ export const createAuth = ({
 					getTwitchId: async (userId) =>
 						(await prisma.account.findFirst({ where: { userId, providerId: 'twitch' } }))
 							?.accountId,
+					getBan: (userId) => getBan(prisma, userId),
 				})
 			),
 			accountRemoval(),
