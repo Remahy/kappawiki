@@ -53,20 +53,38 @@ This starts the site, its database and Caddy, which gets the certificate. To upd
 
 ### Changing the domain
 
-1. Point a domain at the server, and set `ORIGIN` in `.env` (and `KAPPA_DOMAIN`, if a wiki's Caddy serves it).
+1. Point a domain at the server, and set `ORIGIN` in `.env` (and change `conf/sites/kappawiki.caddy`, if caddy-wiki-farm serves it).
 2. Add the new redirect URL to the application at https://dev.twitch.tv/console.
 3. Change `AUTH_KAPPA_ISSUER` in the `.env` of every wiki.
 
 Then restart everything at the same time.
 
-### Sharing a server with a wiki
+### Sharing a server with other sites
 
-Only one Caddy can use ports 80 and 443. If [wiki](https://github.com/Remahy/forsenwiki) runs on the same server, its Caddy can serve kappa.wiki too:
+Only one Caddy can use ports 80 and 443. If [caddy-wiki-farm](https://github.com/Remahy/caddy-wiki-farm) already runs on the server, it can serve kappa.wiki too:
 
-1. Set `KAPPA_DOMAIN=kappa.wiki` in wiki's `.env` and run `docker compose up -d caddy` there.
-2. Uncomment `COMPOSE_FILE` in the `.env` of this repository, before `docker compose up`.
+1. Uncomment `COMPOSE_FILE` in `.env`, before `docker compose up`.
+2. In the folder of caddy-wiki-farm, create `conf/sites/kappawiki.caddy`:
 
-To move to another server later, comment it out again.
+   ```
+   kappa.wiki {
+   	# These come from the wikis' servers, which don't send an Origin. SvelteKit refuses forms without one.
+   	@wikis {
+   		method POST
+   		path /api/auth/oauth2/token /api/auth/oauth2/introspect /api/auth/oauth2/end-session
+   		header !Origin
+   	}
+   	request_header @wikis Origin https://{host}
+
+   	reverse_proxy kappawiki:3000 {
+   		header_up X-Real-IP {client_ip}
+   	}
+   }
+   ```
+
+3. Also there: `docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile`
+
+To move to another server later, comment `COMPOSE_FILE` out again.
 
 ## Banning someone
 
