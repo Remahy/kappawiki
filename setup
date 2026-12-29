@@ -1,0 +1,40 @@
+#!/bin/bash
+# Creates .env, and the file for caddy-wiki-farm if it is in ../caddy.
+
+set -euo pipefail
+
+cd "$(dirname "$0")"
+
+fail() {
+	echo "$1" >&2
+	exit 1
+}
+
+domain=${1:-}
+sites=../caddy/conf/sites
+site="$sites/kappawiki.caddy"
+
+[[ $domain =~ ^[a-z0-9-]+(\.[a-z0-9-]+)+$ ]] || fail "Usage: ./setup <domain>"
+[ ! -e .env ] || fail ".env already exists."
+[ ! -e "$site" ] || fail "$site already exists."
+
+password=$(openssl rand -hex 32)
+secret=$(openssl rand -hex 32)
+shared=()
+
+if [ -d "$sites" ]; then
+	shared=(-e "s/^# (COMPOSE_FILE=)/\1/")
+	sed "s/kappa\.wiki/$domain/" Caddyfile.shared.example > "$site"
+	echo "Created $site."
+fi
+
+(
+	umask 077
+	sed -E \
+		-e "s/kappa\.wiki/$domain/" \
+		-e "s/^(POSTGRES_PASSWORD)=.*/\1=$password/" \
+		-e "s/^(BETTER_AUTH_SECRET)=.*/\1=$secret/" \
+		"${shared[@]}" \
+		.env.production.example > .env
+)
+echo "Created .env. Fill in TWITCH_CLIENT_ID and TWITCH_CLIENT_SECRET."

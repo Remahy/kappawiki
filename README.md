@@ -45,7 +45,7 @@ npm test
 Point the domain at the server, and create an application at https://dev.twitch.tv/console with the redirect URL `https://kappa.wiki/api/auth/callback/twitch`. Then:
 
 ```sh
-cp .env.production.example .env # then fill it in
+./setup kappa.wiki # then fill in the Twitch settings in .env
 docker compose up -d --build
 ```
 
@@ -61,28 +61,14 @@ Then restart everything at the same time.
 
 ### Sharing a server with other sites
 
-Only one Caddy can use ports 80 and 443. If [caddy-wiki-farm](https://github.com/Remahy/caddy-wiki-farm) already runs on the server, it can serve kappa.wiki too:
+Only one Caddy can use ports 80 and 443. If [caddy-wiki-farm](https://github.com/Remahy/caddy-wiki-farm) is in a folder named `caddy` next to this one, `./setup` creates its `conf/sites/kappawiki.caddy` and turns off the Caddy in this repository. After `docker compose up`, run `./reload` in the folder of caddy.
 
-1. Uncomment `COMPOSE_FILE` in `.env`, before `docker compose up`.
-2. In the folder of caddy-wiki-farm, create `conf/sites/kappawiki.caddy`:
+To do this later, or by hand:
 
-   ```
-   kappa.wiki {
-   	# These come from the wikis' servers, which don't send an Origin. SvelteKit refuses forms without one.
-   	@wikis {
-   		method POST
-   		path /api/auth/oauth2/token /api/auth/oauth2/introspect /api/auth/oauth2/end-session
-   		header !Origin
-   	}
-   	request_header @wikis Origin https://{host}
-
-   	reverse_proxy kappawiki:3000 {
-   		header_up X-Real-IP {client_ip}
-   	}
-   }
-   ```
-
-3. Also there: `docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile`
+1. `docker compose rm -sf caddy`, if this repository's Caddy is running.
+2. Uncomment `COMPOSE_FILE` in `.env`.
+3. Copy `Caddyfile.shared.example` to `conf/sites/kappawiki.caddy` in the folder of caddy, with your own domain.
+4. `docker compose up -d`, and then `./reload` in the folder of caddy.
 
 To move to another server later, comment `COMPOSE_FILE` out again.
 
