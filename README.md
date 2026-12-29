@@ -21,7 +21,17 @@ npm run dev
 
 After changing Better Auth's plugins, run `npm run auth:generate`, `npm run prisma:migrate-dev` and `npm run prisma:generate`.
 
-Before you commit:
+### Trying it with a wiki
+
+To log in to a wiki on your own computer through this server:
+
+1. Run `npm run register-local-wiki http://localhost:5173`, with the wiki's address.
+2. Copy `AUTH_KAPPA_ID` and `AUTH_KAPPA_SECRET` from the output to the wiki's `.env`, and add `AUTH_KAPPA_ISSUER=http://localhost:5174/api/auth`.
+3. Restart the wiki.
+
+This only works while `ORIGIN` is on `localhost`.
+
+### Before you commit
 
 ```sh
 npm run format

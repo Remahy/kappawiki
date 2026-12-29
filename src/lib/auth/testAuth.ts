@@ -23,7 +23,7 @@ export const getCookies = (res: Response) =>
 		.join('; ');
 
 /** The real login with a database in memory and made-up answers from Twitch and the wikis. */
-export const createTestAuth = () => {
+export const createTestAuth = ({ origin = ORIGIN } = {}) => {
 	const twitch = { user: getTwitchUser() };
 	const findWhitelisted = vi.fn().mockResolvedValue(null);
 	const sendToWiki = vi.fn((_url: string, _body: string) => Response.json({}));
@@ -63,7 +63,7 @@ export const createTestAuth = () => {
 	} as unknown as PrismaClient;
 
 	const auth = createAuth({
-		origin: ORIGIN,
+		origin,
 		secret: 'test-secret-test-secret-test-secret',
 		twitchClientId: 'client-id',
 		twitchClientSecret: 'client-secret',
@@ -73,9 +73,9 @@ export const createTestAuth = () => {
 
 	const send = (path: string, { headers, ...init }: RequestInit = {}) =>
 		auth.handler(
-			new Request(new URL(path, ORIGIN), {
+			new Request(new URL(path, origin), {
 				...init,
-				headers: { origin: ORIGIN, 'content-type': 'application/json', ...headers },
+				headers: { origin, 'content-type': 'application/json', ...headers },
 			})
 		);
 

@@ -148,3 +148,20 @@ test('sends nobody to an address that is not registered', async () => {
 
 	expect(res.headers.get('location') ?? '').not.toContain('evil.example/');
 });
+
+test.each([
+	['http://localhost:5174', true],
+	[ORIGIN, false],
+])('with kappa.wiki on %s, a wiki on localhost can log in: %s', async (origin, isAllowed) => {
+	const { auth, db, logIn, send } = createTestAuth({ origin });
+	const [wiki] = await registerWikis(auth, [FORSEN]);
+	const local = { ...FORSEN, url: 'http://localhost:5173' };
+	db.oauthClient[0].redirectUris = [`${local.url}/auth/callback/kappa`];
+
+	const { cookie } = await logIn();
+	const res = await send(getAuthorizePath(local, wiki), { headers: { cookie } });
+
+	expect((res.headers.get('location') ?? '').startsWith(`${local.url}/auth/callback/kappa?`)).toBe(
+		isAllowed
+	);
+});
