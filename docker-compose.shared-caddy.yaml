@@ -1,14 +1,13 @@
-# For a server where wiki's Caddy already uses ports 80 and 443. See README.md.
+# For a server where a separate Caddy already uses ports 80 and 443. See README.md.
 services:
   kappawiki:
     networks:
       - default
-      - shared
+      - caddy
 
   caddy:
     profiles: ['own-caddy']
 
 networks:
-  shared:
-    name: kappawiki
+  caddy:
     external: true
