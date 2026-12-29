@@ -44,6 +44,17 @@ test('keeps the user after a Twitch rename', async () => {
 	expect(db.user).toMatchObject([{ id, name: 'new_name' }]);
 });
 
+test("does not keep Twitch's tokens", async () => {
+	const { db, logIn } = createTestAuth();
+	const noTokens = { accessToken: null, refreshToken: null, idToken: null };
+
+	await logIn();
+	expect(db.account).toMatchObject([noTokens]);
+
+	await logIn();
+	expect(db.account).toMatchObject([noTokens]);
+});
+
 test('refuses a Twitch account under two years old', async () => {
 	const { db, logIn, twitch } = createTestAuth();
 	twitch.user = getTwitchUser({ created_at: new Date(Date.now() - YEAR_IN_MS).toISOString() });

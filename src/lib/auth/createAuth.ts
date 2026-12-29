@@ -89,7 +89,24 @@ export const createAuth = ({
 			'/verify-password',
 		],
 		session: { expiresIn: 60 * DAY_IN_SECONDS },
-		account: { accountLinking: { enabled: false } },
+		account: { accountLinking: { enabled: false }, updateAccountOnSignIn: false },
+		databaseHooks: {
+			account: {
+				create: {
+					// Twitch's tokens are only needed during the login.
+					before: () =>
+						Promise.resolve({
+							data: {
+								accessToken: null,
+								refreshToken: null,
+								idToken: null,
+								accessTokenExpiresAt: null,
+								refreshTokenExpiresAt: null,
+							},
+						}),
+				},
+			},
+		},
 		advanced: {
 			// Better Auth turns this check off in tests.
 			disableOriginCheck: false,
