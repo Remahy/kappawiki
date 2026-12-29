@@ -28,6 +28,7 @@ export const createTestAuth = ({ origin = ORIGIN } = {}) => {
 	const findWhitelisted = vi.fn().mockResolvedValue(null);
 	const sendToWiki = vi.fn((_url: string, _body: string) => Response.json({}));
 	const db = {
+		ban: [] as Row[],
 		user: [] as Row[],
 		session: [] as Row[],
 		account: [] as Row[],
@@ -59,6 +60,10 @@ export const createTestAuth = ({ origin = ORIGIN } = {}) => {
 		account: {
 			findFirst: ({ where }: { where: { userId: string } }) =>
 				Promise.resolve(db.account.find(({ userId }) => userId === where.userId)),
+		},
+		ban: {
+			findUnique: ({ where }: { where: { twitchId: string } }) =>
+				Promise.resolve(db.ban.find(({ twitchId }) => twitchId === where.twitchId) ?? null),
 		},
 	} as unknown as PrismaClient;
 

@@ -1,4 +1,5 @@
 import { auth } from '#lib/auth.server.ts';
+import { getBan } from '#lib/auth/bans.ts';
 import { getDateText } from '#lib/dateText.ts';
 import prisma from '#lib/prisma.server.ts';
 import type { PageServerLoad } from './$types';
@@ -39,5 +40,8 @@ export const load: PageServerLoad = async ({ request }) => {
 	}
 
 	const { id, name, role } = session.user;
-	return { user: { name, isAdmin: role === 'admin', wikis: await getWikis(id) } };
+	const [ban, wikis] = await Promise.all([getBan(prisma, id), getWikis(id)]);
+	return {
+		user: { name, isAdmin: role === 'admin' && !ban, banReason: ban?.reason, wikis },
+	};
 };

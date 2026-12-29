@@ -1,5 +1,6 @@
 import { error, json } from '@sveltejs/kit';
 import { auth } from '#lib/auth.server.ts';
+import { getBan } from '#lib/auth/bans.ts';
 import prisma from '#lib/prisma.server.ts';
 import type { RequestHandler } from './$types';
 
@@ -38,6 +39,7 @@ export const GET: RequestHandler = async ({ request }) => {
 		{
 			...user,
 			twitchId: accounts[0]?.accountId,
+			ban: await getBan(prisma, user.id),
 			logins: sessions,
 			wikiLogins: oauthaccesstokens.map(({ createdAt, oauthclient: { name, uri } }) => ({
 				name,

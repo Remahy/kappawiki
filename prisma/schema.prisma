@@ -18,6 +18,19 @@ model WhitelistedAccounts {
   @@unique([provider, providerAccountId])
 }
 
+model Ban {
+  twitchId String @id
+
+  reason String
+
+  bannedBy   User?   @relation(fields: [bannedById], references: [id], onDelete: SetNull)
+  bannedById String?
+
+  createdAt DateTime @default(now())
+
+  @@map("ban")
+}
+
 // User, Session, Account and Verification: https://better-auth.com/docs/concepts/database#core-schema
 
 model User {
@@ -31,21 +44,14 @@ model User {
   sessions      Session[]
   accounts      Account[]
 
-  // https://better-auth.com/docs/plugins/admin#schema
-  role               String?
-  banned             Boolean?            @default(false)
-  banReason          String?
-  banExpires         DateTime?
+  role String?
+
   oauthclients       OauthClient[]
   oauthrefreshtokens OauthRefreshToken[]
   oauthaccesstokens  OauthAccessToken[]
   oauthconsents      OauthConsent[]
 
-  // `src/lib/auth/banRecord.ts`
-  bannedAt    DateTime?
-  bannedById  String?
-  bannedBy    User?     @relation("bans", fields: [bannedById], references: [id], onDelete: SetNull)
-  bannedUsers User[]    @relation("bans")
+  bansGiven Ban[]
 
   @@unique([email])
   @@map("user")
@@ -62,8 +68,6 @@ model Session {
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  // https://better-auth.com/docs/plugins/admin#schema
-  impersonatedBy     String?
   oauthrefreshtokens OauthRefreshToken[]
   oauthaccesstokens  OauthAccessToken[]
 

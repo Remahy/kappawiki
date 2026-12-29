@@ -7,30 +7,31 @@
 	let { data }: PageProps = $props();
 </script>
 
-{#snippet list(people: PageProps['data']['banned'])}
+{#snippet list(people: PageProps['data']['banned'] | PageProps['data']['found'])}
 	<ul class="flex flex-col gap-4">
-		{#each people as { id, name, twitchId, isBanned, banReason, bannedAt, bannedBy } (id)}
+		{#each people as { twitchId, name, ban } (twitchId)}
 			<li>
-				<b>{name}</b>
+				<b>{name ?? 'Deleted account'}</b>
 				<div>Twitch ID {twitchId}</div>
-				{#if isBanned}
-					<div>Reason: {banReason}</div>
-					{#if bannedAt}
-						<div>Banned {bannedAt}{bannedBy ? ` by ${bannedBy}` : ''}</div>
-					{/if}
+				{#if ban}
+					<div>Reason: {ban.reason}</div>
+					<div>Banned {ban.date}{ban.by ? ` by ${ban.by}` : ''}</div>
 				{/if}
-				<form method="POST" action={isBanned ? '?/unban' : '?/ban'} use:enhance>
-					<input type="hidden" name="userId" value={id} />
-					{#if !isBanned}
+				<form method="POST" action={ban ? '?/unban' : '?/ban'} use:enhance>
+					<input type="hidden" name="twitchId" value={twitchId} />
+					{#if !ban}
 						<input
 							name="reason"
-							aria-label="Reason"
-							placeholder="Reason"
+							aria-label="Reason (they can see it)"
+							placeholder="Reason (they can see it)"
 							required
 							class="my-2 block min-h-11 border-2 px-4"
 						/>
 					{/if}
-					<button class="cursor-pointer underline">{isBanned ? 'Unban' : 'Ban'} {name}</button>
+					<button class="cursor-pointer underline">
+						{ban ? 'Unban' : 'Ban'}
+						{name ?? twitchId}
+					</button>
 				</form>
 			</li>
 		{/each}

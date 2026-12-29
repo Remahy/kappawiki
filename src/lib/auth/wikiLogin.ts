@@ -7,9 +7,14 @@ export const TWITCH_ID_CLAIM = 'twitch_id';
 type Options = {
 	isLocal: boolean;
 	getTwitchId: (userId: string) => Promise<string | undefined>;
+	getBan: (userId: string) => Promise<{ reason: string } | null>;
 };
 
-export const getWikiLoginOptions = ({ isLocal, getTwitchId }: Options): OAuthOptions<Scope[]> => ({
+export const getWikiLoginOptions = ({
+	isLocal,
+	getTwitchId,
+	getBan,
+}: Options): OAuthOptions<Scope[]> => ({
 	loginPage: '/login',
 	// Never shown, because every wiki is registered with `skip_consent`.
 	consentPage: '/',
@@ -21,6 +26,12 @@ export const getWikiLoginOptions = ({ isLocal, getTwitchId }: Options): OAuthOpt
 	clientPrivileges: ({ user }) => user?.role === 'admin',
 	// Without this, wikis belong to an admin and disappear with their account.
 	clientReference: () => 'KappaWiki',
+	// Wikis get these when they check a login before saving.
+	customAccessTokenClaims: async ({ user }) => {
+		const ban = user && (await getBan(user.id));
+
+		return ban ? { banned: true, ban_reason: ban.reason } : {};
+	},
 	customIdTokenClaims: async ({ user }) => ({
 		name: user.name,
 		picture: user.image,
