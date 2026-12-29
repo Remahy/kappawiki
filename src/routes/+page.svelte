@@ -25,6 +25,7 @@
 	{#if data.user.isAdmin}
 		<a href={resolve('/bans')} class="underline">Bans</a>
 	{/if}
+	<a href={resolve('/my-data')} class="underline">Download my data</a>
 	<Accounts wikis={data.user.wikis} />
 {:else}
 	<p>Home of the streamer wikis.</p>

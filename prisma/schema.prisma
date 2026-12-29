@@ -41,6 +41,12 @@ model User {
   oauthaccesstokens  OauthAccessToken[]
   oauthconsents      OauthConsent[]
 
+  // `src/lib/auth/banRecord.ts`
+  bannedAt    DateTime?
+  bannedById  String?
+  bannedBy    User?     @relation("bans", fields: [bannedById], references: [id], onDelete: SetNull)
+  bannedUsers User[]    @relation("bans")
+
   @@unique([email])
   @@map("user")
 }

@@ -1,6 +1,7 @@
 import { error } from '@sveltejs/kit';
 import type { Prisma } from '../../generated/prisma/client.ts';
 import { auth } from '#lib/auth.server.ts';
+import { getDateText } from '#lib/dateText.ts';
 import prisma from '#lib/prisma.server.ts';
 import type { Actions, PageServerLoad } from './$types';
 
@@ -24,15 +25,19 @@ const getPeople = async (where: Prisma.UserWhereInput) => {
 			name: true,
 			banned: true,
 			banReason: true,
+			bannedAt: true,
+			bannedBy: { select: { name: true } },
 			accounts: { select: { accountId: true } },
 		},
 	});
 
-	return users.map(({ id, name, banned, banReason, accounts }) => ({
+	return users.map(({ id, name, banned, banReason, bannedAt, bannedBy, accounts }) => ({
 		id,
 		name,
 		isBanned: Boolean(banned),
 		banReason,
+		bannedAt: bannedAt && getDateText(bannedAt),
+		bannedBy: bannedBy?.name,
 		twitchId: accounts[0]?.accountId,
 	}));
 };

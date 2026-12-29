@@ -4,6 +4,7 @@ import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { admin, genericOAuth, jwt } from 'better-auth/plugins';
 import type { PrismaClient } from '../../generated/prisma/client.ts';
 import { accountRemoval } from './accountRemoval.ts';
+import { banRecord } from './banRecord.ts';
 import { twitch } from './twitch.ts';
 import { getWikiLoginOptions } from './wikiLogin.ts';
 
@@ -88,7 +89,24 @@ export const createAuth = ({
 			'/verify-password',
 		],
 		session: { expiresIn: 60 * DAY_IN_SECONDS },
-		account: { accountLinking: { enabled: false } },
+		account: { accountLinking: { enabled: false }, updateAccountOnSignIn: false },
+		databaseHooks: {
+			account: {
+				create: {
+					// Twitch's tokens are only needed during the login.
+					before: () =>
+						Promise.resolve({
+							data: {
+								accessToken: null,
+								refreshToken: null,
+								idToken: null,
+								accessTokenExpiresAt: null,
+								refreshTokenExpiresAt: null,
+							},
+						}),
+				},
+			},
+		},
 		advanced: {
 			// Better Auth turns this check off in tests.
 			disableOriginCheck: false,
@@ -105,6 +123,7 @@ export const createAuth = ({
 		},
 		plugins: [
 			admin(),
+			banRecord(),
 			jwt({ disableSettingJwtHeader: true }),
 			genericOAuth({
 				config: [
