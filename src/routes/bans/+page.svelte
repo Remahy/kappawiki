@@ -9,12 +9,15 @@
 
 {#snippet list(people: PageProps['data']['banned'])}
 	<ul class="flex flex-col gap-4">
-		{#each people as { id, name, twitchId, isBanned, banReason } (id)}
+		{#each people as { id, name, twitchId, isBanned, banReason, bannedAt, bannedBy } (id)}
 			<li>
 				<b>{name}</b>
 				<div>Twitch ID {twitchId}</div>
 				{#if isBanned}
 					<div>Reason: {banReason}</div>
+					{#if bannedAt}
+						<div>Banned {bannedAt}{bannedBy ? ` by ${bannedBy}` : ''}</div>
+					{/if}
 				{/if}
 				<form method="POST" action={isBanned ? '?/unban' : '?/ban'} use:enhance>
 					<input type="hidden" name="userId" value={id} />

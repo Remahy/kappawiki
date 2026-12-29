@@ -4,6 +4,7 @@ import { prismaAdapter } from 'better-auth/adapters/prisma';
 import { admin, genericOAuth, jwt } from 'better-auth/plugins';
 import type { PrismaClient } from '../../generated/prisma/client.ts';
 import { accountRemoval } from './accountRemoval.ts';
+import { banRecord } from './banRecord.ts';
 import { twitch } from './twitch.ts';
 import { getWikiLoginOptions } from './wikiLogin.ts';
 
@@ -105,6 +106,7 @@ export const createAuth = ({
 		},
 		plugins: [
 			admin(),
+			banRecord(),
 			jwt({ disableSettingJwtHeader: true }),
 			genericOAuth({
 				config: [

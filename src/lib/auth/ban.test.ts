@@ -39,7 +39,11 @@ test('a ban ends every login, tells the wikis and stops new logins', async () =>
 		headers: new Headers({ cookie: adminCookie }),
 		body: { userId: botId, banReason: 'Spam bot' },
 	});
-	expect(db.user[1].banReason).toBe('Spam bot');
+	expect(db.user[1]).toMatchObject({
+		banReason: 'Spam bot',
+		bannedAt: expect.any(Date) as Date,
+		bannedById: db.user[0].id,
+	});
 
 	expect(await auth.api.getSession({ headers: new Headers({ cookie: botCookie }) })).toBeNull();
 	await vi.waitFor(() =>
@@ -61,6 +65,7 @@ test('people can log in again after an unban', async () => {
 	const headers = new Headers({ cookie: adminCookie });
 	await auth.api.banUser({ headers, body: { userId: botId } });
 	await auth.api.unbanUser({ headers, body: { userId: botId } });
+	expect(db.user[1]).toMatchObject({ bannedAt: null, bannedById: null });
 
 	await logIn();
 

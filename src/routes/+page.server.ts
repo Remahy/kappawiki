@@ -1,4 +1,5 @@
 import { auth } from '#lib/auth.server.ts';
+import { getDateText } from '#lib/dateText.ts';
 import prisma from '#lib/prisma.server.ts';
 import type { PageServerLoad } from './$types';
 
@@ -23,7 +24,7 @@ const getWikis = async (userId: string) => {
 		clientId,
 		name: name ?? '',
 		url: uri ?? '',
-		joined: createdAt.toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'UTC' }),
+		joined: getDateText(createdAt),
 	}));
 };
 
