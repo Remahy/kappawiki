@@ -18,4 +18,4 @@
 
 <h1>Could not log in</h1>
 <p>{message}</p>
-<a href={resolve('/')} class="underline">Back to kappa.wiki</a>
+<a href={resolve('/')} class="underline">Back to KappaWiki</a>

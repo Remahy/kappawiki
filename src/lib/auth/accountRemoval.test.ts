@@ -1,7 +1,7 @@
 import { createLocalJWKSet, jwtVerify } from 'jose';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { registerWikis } from './registerWikis.ts';
-import { createTestAuth, ORIGIN } from './testAuth.ts';
+import { createTestAuth, ORIGIN } from './auth.fixtures.ts';
 
 const FORSEN = { name: 'forsen.wiki', url: 'https://forsen.wiki' };
 const NYMN = { name: 'nymn.wiki', url: 'https://nymn.wiki' };

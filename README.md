@@ -26,7 +26,7 @@ After changing Better Auth's plugins, run `npm run auth:generate`, `npm run pris
 To log in to a wiki on your own computer through this server:
 
 1. Run `npm run register-local-wiki http://localhost:5173`, with the wiki's address.
-2. Copy `AUTH_KAPPA_ID` and `AUTH_KAPPA_SECRET` from the output to the wiki's `.env`, and add `AUTH_KAPPA_ISSUER=http://localhost:5174/api/auth`.
+2. Copy the three `AUTH_KAPPA_*` lines from the output to the wiki's `.env`.
 3. Restart the wiki.
 
 This only works while `ORIGIN` is on `localhost`.
@@ -51,6 +51,14 @@ docker compose up -d --build
 
 This starts the site, its database and Caddy, which gets the certificate. To update, run `git pull` and `docker compose up -d --build`. Migrations run when the site starts.
 
+### Changing the domain
+
+1. Point a domain at the server, and set `ORIGIN` in `.env` (and `KAPPA_DOMAIN`, if a wiki's Caddy serves it).
+2. Add the new redirect URL to the application at https://dev.twitch.tv/console.
+3. Change `AUTH_KAPPA_ISSUER` in the `.env` of every wiki.
+
+Then restart everything at the same time.
+
 ### Sharing a server with a wiki
 
 Only one Caddy can use ports 80 and 443. If [wiki](https://github.com/Remahy/forsenwiki) runs on the same server, its Caddy can serve kappa.wiki too:
@@ -72,7 +80,7 @@ The Twitch ID is `accountId` in the `account` table.
 
 ## Registering a wiki
 
-Wikis can only log people in through kappa.wiki after they have been registered:
+Wikis can only log people in through KappaWiki after they have been registered:
 
 1. Add the wiki to `src/lib/wikis.ts` and deploy.
 2. On the server, with the same environment variables as the site, run:
@@ -81,13 +89,13 @@ Wikis can only log people in through kappa.wiki after they have been registered:
    npm run register-wikis
    ```
 
-   If kappa.wiki runs in Docker, run it inside the container, which already has the variables:
+   If KappaWiki runs in Docker, run it inside the container, which already has the variables:
 
    ```sh
    docker compose exec kappawiki npm run register-wikis
    ```
 
-3. Copy `AUTH_KAPPA_ID` and `AUTH_KAPPA_SECRET` from the output to the wiki's own `.env`. The secret is only shown once.
+3. Copy the three `AUTH_KAPPA_*` lines from the output to the wiki's own `.env`. The secret is only shown once.
 
 The script writes to the database in `DATABASE_URL`, so run the migrations first. The site doesn't have to be running.
 

@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { createTestAuth, getTwitchUser, ORIGIN, YEAR_IN_MS } from './testAuth.ts';
+import { createTestAuth, getTwitchUser, ORIGIN, YEAR_IN_MS } from './auth.fixtures.ts';
 
 afterEach(() => {
 	vi.unstubAllGlobals();

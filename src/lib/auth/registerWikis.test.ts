@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { decodeJwt } from 'jose';
 import { afterEach, expect, test, vi } from 'vitest';
 import { registerWikis } from './registerWikis.ts';
-import { createTestAuth, getCookies, ORIGIN } from './testAuth.ts';
+import { createTestAuth, getCookies, ORIGIN } from './auth.fixtures.ts';
 
 const FORSEN = { name: 'forsen.wiki', url: 'https://forsen.wiki' };
 const NYMN = { name: 'nymn.wiki', url: 'https://nymn.wiki' };
@@ -114,7 +114,7 @@ test('logs in on two wikis, and logs out of both at once', async () => {
 		iss: `${ORIGIN}/api/auth`,
 		aud: forsen.clientId,
 		name: 'old_viewer',
-		'https://kappa.wiki/twitch_id': '1001',
+		twitch_id: '1001',
 	});
 
 	const second = await send(getAuthorizePath(NYMN, nymn), { headers: { cookie } });
@@ -152,7 +152,7 @@ test('sends nobody to an address that is not registered', async () => {
 test.each([
 	['http://localhost:5174', true],
 	[ORIGIN, false],
-])('with kappa.wiki on %s, a wiki on localhost can log in: %s', async (origin, isAllowed) => {
+])('with KappaWiki on %s, a wiki on localhost can log in: %s', async (origin, isAllowed) => {
 	const { auth, db, logIn, send } = createTestAuth({ origin });
 	const [wiki] = await registerWikis(auth, [FORSEN]);
 	const local = { ...FORSEN, url: 'http://localhost:5173' };

@@ -2,7 +2,7 @@ import type { OAuthOptions, Scope } from '@better-auth/oauth-provider';
 
 const DAY_IN_SECONDS = 60 * 60 * 24;
 
-export const TWITCH_ID_CLAIM = 'https://kappa.wiki/twitch_id';
+export const TWITCH_ID_CLAIM = 'twitch_id';
 
 type Options = {
 	isLocal: boolean;
@@ -20,7 +20,7 @@ export const getWikiLoginOptions = ({ isLocal, getTwitchId }: Options): OAuthOpt
 	allowInsecureRedirectUri: ({ hostname }) => isLocal && hostname === 'localhost',
 	clientPrivileges: ({ user }) => user?.role === 'admin',
 	// Without this, wikis belong to an admin and disappear with their account.
-	clientReference: () => 'kappa.wiki',
+	clientReference: () => 'KappaWiki',
 	customIdTokenClaims: async ({ user }) => ({
 		name: user.name,
 		picture: user.image,

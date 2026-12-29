@@ -29,7 +29,7 @@ export const createAuth = ({
 	const errorURL = `${origin}/login-error`;
 
 	return betterAuth({
-		appName: 'kappa.wiki',
+		appName: 'KappaWiki',
 		baseURL: origin,
 		secret,
 		database,
