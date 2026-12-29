@@ -22,7 +22,7 @@
 	};
 
 	const leaveWiki = async ({ clientId, name }: Wiki) => {
-		if (!confirm(`Delete your account on ${name}? Your edits stay, without your name.`)) {
+		if (!confirm(`Delete your account on ${name}? Your account will be anonymized.`)) {
 			return;
 		}
 		isLoading = true;
@@ -36,9 +36,7 @@
 
 	const deleteEverything = async () => {
 		if (
-			!confirm(
-				'Delete your account on kappa.wiki and all wikis? Your edits stay, without your name.'
-			)
+			!confirm('Delete your account on KappaWiki and all wikis? Your account will be anonymized.')
 		) {
 			return;
 		}

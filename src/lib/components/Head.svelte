@@ -3,7 +3,7 @@
 </script>
 
 <svelte:head>
-	<title>{title ? `${title} - kappa.wiki` : 'kappa.wiki'}</title>
+	<title>{title ? `${title} - KappaWiki` : 'KappaWiki'}</title>
 	{#if description}
 		<meta name="description" content={description} />
 	{/if}

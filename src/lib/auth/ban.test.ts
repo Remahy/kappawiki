@@ -1,6 +1,6 @@
 import { afterEach, expect, test, vi } from 'vitest';
 import { registerWikis } from './registerWikis.ts';
-import { createTestAuth, getTwitchUser, ORIGIN } from './testAuth.ts';
+import { createTestAuth, getTwitchUser, ORIGIN } from './auth.fixtures.ts';
 
 afterEach(() => {
 	vi.unstubAllGlobals();
