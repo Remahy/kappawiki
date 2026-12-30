@@ -20,6 +20,8 @@
 		"prisma:generate": "prisma generate",
 		"prisma:migrate-dev": "prisma migrate dev",
 		"prisma:migrate-deploy": "prisma migrate deploy",
+		"check-magika": "node scripts/updateMagika.ts --check",
+		"update-magika": "node scripts/updateMagika.ts",
 		"make-admin": "node scripts/makeAdmin.ts",
 		"register-local-wiki": "node scripts/registerLocalWiki.ts",
 		"register-wikis": "node scripts/registerWikis.ts"
