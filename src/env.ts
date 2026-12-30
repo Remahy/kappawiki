@@ -18,6 +18,7 @@ const optional = (value?: string) => value || undefined;
 
 export const variables = defineEnvVars({
 	ORIGIN: { schema, description: 'Public address of this site.' },
+	SITE_NAME: { schema, public: true, description: 'Name of this site.' },
 	DATABASE_URL: { schema, description: 'Connection string of the Postgres database.' },
 	BETTER_AUTH_SECRET: { schema, description: 'Signs the login cookies.' },
 	TWITCH_CLIENT_ID: { schema, description: 'From https://dev.twitch.tv/console.' },

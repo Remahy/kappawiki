@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { SITE_NAME } from '$app/env/public';
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import Head from '#lib/components/Head.svelte';
@@ -17,4 +18,4 @@
 
 <h1>Could not log in</h1>
 <p>{message}</p>
-<a href={resolve('/')} class="underline">Back to KappaWiki</a>
+<a href={resolve('/')} class="underline">Back to {SITE_NAME}</a>

@@ -25,7 +25,7 @@ export const getWikiLoginOptions = ({
 	allowInsecureRedirectUri: ({ hostname }) => isLocal && hostname === 'localhost',
 	clientPrivileges: ({ user }) => user?.role === 'admin',
 	// Without this, wikis belong to an admin and disappear with their account.
-	clientReference: () => 'KappaWiki',
+	clientReference: () => 'wikis',
 	// Wikis get these when they check a login before saving.
 	customAccessTokenClaims: async ({ user }) => {
 		const ban = user && (await getBan(user.id));
