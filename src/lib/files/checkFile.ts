@@ -49,24 +49,21 @@ export const getFileInfo = async (start: Uint8Array): Promise<FileInfo | { error
 	return { contentType, ...dimensions, detection };
 };
 
-/** Whether the file in storage really is what it was announced as. */
-export const checkStoredFile = async (
-	file: StoredFile,
-	expectedType: string
-): Promise<(FileInfo & { size: number }) | { error: string }> => {
-	const info = await getFileInfo(file.start);
+/** What the file in storage is, and whether it can stay there. */
+export const checkStoredFile = async ({
+	contentType,
+	size,
+	start,
+}: StoredFile): Promise<(FileInfo & { size: number }) | { error: string }> => {
+	const info = await getFileInfo(start);
 
 	if ('error' in info) {
 		return info;
 	}
 
-	if (info.contentType !== expectedType) {
-		return { error: `The file is ${info.contentType}, not ${expectedType}.` };
+	if (contentType !== info.contentType) {
+		return { error: `The file is ${info.contentType}, but was stored as ${contentType}.` };
 	}
 
-	if (file.contentType !== expectedType) {
-		return { error: `The file was stored as ${file.contentType}, not ${expectedType}.` };
-	}
-
-	return { ...info, size: file.size };
+	return { ...info, size };
 };

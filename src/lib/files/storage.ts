@@ -7,13 +7,16 @@ import {
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
-export const UPLOAD_LINK_SECONDS = 60 * 60;
+const UPLOAD_LINK_SECONDS = 60 * 60;
 /** How much of a file is needed to recognize it. */
 export const CHECKED_BYTES = 16 * 1024;
 
+type NewFile = { hash: string; contentType: string; size: number };
 export type StoredFile = { contentType?: string; size: number; start: Uint8Array };
 
 type Settings = { endpoint: string; accessKeyId: string; secretAccessKey: string; bucket: string };
+
+export type Storage = ReturnType<typeof createStorage>;
 
 /** A file's name in storage is its hash. */
 export const createStorage = ({ endpoint, bucket, ...credentials }: Settings) => {
@@ -28,22 +31,29 @@ export const createStorage = ({ endpoint, bucket, ...credentials }: Settings) =>
 
 	return {
 		/** The link only works for a file with this exact type, size and hash. */
-		getUploadUrl: (file: { hash: string; contentType: string; size: number }) =>
-			getSignedUrl(
+		getUpload: async ({ hash, contentType, size }: NewFile) => {
+			const checksum = Buffer.from(hash, 'hex').toString('base64');
+			const url = await getSignedUrl(
 				s3,
 				new PutObjectCommand({
 					Bucket: bucket,
-					Key: file.hash,
-					ContentType: file.contentType,
-					ContentLength: file.size,
-					ChecksumSHA256: Buffer.from(file.hash, 'hex').toString('base64'),
+					Key: hash,
+					ContentType: contentType,
+					ContentLength: size,
+					ChecksumSHA256: checksum,
 				}),
 				{
 					expiresIn: UPLOAD_LINK_SECONDS,
 					unhoistableHeaders: new Set(['x-amz-checksum-sha256']),
 					signableHeaders: new Set(['content-type']),
 				}
-			),
+			);
+
+			return {
+				url,
+				headers: { 'content-type': contentType, 'x-amz-checksum-sha256': checksum },
+			};
+		},
 
 		read: async (hash: string): Promise<StoredFile | null> => {
 			try {

@@ -8,7 +8,7 @@ Every request except `limits` needs the wiki's ID and secret from `npm run regis
 Authorization: Basic base64(<ID>:<secret>)
 ```
 
-Requests and answers are JSON. When something is wrong, the answer is `{ "status": 422, "message": "Unsupported file type." }`, with one of these:
+Requests and answers are JSON. Send `Accept: application/json` too, or errors can come back as a web page. When something is wrong, the answer is `{ "status": 422, "message": "Unsupported file type." }`, with one of these:
 
 | Status | Meaning                                                  |
 | ------ | -------------------------------------------------------- |
@@ -16,6 +16,14 @@ Requests and answers are JSON. When something is wrong, the answer is `{ "status
 | `401`  | Unknown wiki or wrong secret.                            |
 | `422`  | The file is refused. The message can be shown to people. |
 | `503`  | KappaWiki has no file storage.                           |
+
+To upload a file:
+
+1. The wiki's server claims it with `claim`, and gets a link.
+2. The browser uploads the file to that link.
+3. The wiki's server calls `confirm`.
+
+If KappaWiki already has the file, `claim` is enough. The storage bucket has to allow uploads from the wiki's address (CORS).
 
 ## `GET /api/files/limits`
 
@@ -72,3 +80,48 @@ What a file is, and whether it can be uploaded. Saves nothing.
 - `isStored`: whether KappaWiki already has the file. Then it doesn't have to be uploaded, and no limits apply.
 - `width` and `height`: `null` if it isn't an image.
 - `detection`: how the type was recognized, by `file-type` or `magika`.
+
+## `POST /api/files/claim`
+
+Adds a file to the wiki's files. Takes everything that `check` takes and does the same checks, so there is no need to call `check` first. Also takes:
+
+```json
+{
+	"contentId": "cmb1x2y3z",
+	"name": "forsenE",
+	"isNSFW": false,
+	"uploaderId": "kJ2n…"
+}
+```
+
+- `contentId`: the file's ID on the wiki.
+- `name`: the file's name on the wiki, at most 255 characters.
+- `isNSFW`: can be left out.
+- `uploaderId`: the uploader's KappaWiki ID (`sub` in the login). Can be left out. An ID that doesn't exist is ignored.
+
+The answer is the one from `check`, and:
+
+```json
+{
+	"isNSFW": false,
+	"upload": {
+		"url": "https://…",
+		"headers": { "content-type": "image/png", "x-amz-checksum-sha256": "n4bQ…" }
+	}
+}
+```
+
+- `isNSFW`: also `true` if another wiki marked the file.
+- `upload`: `null` if KappaWiki already has the file. Otherwise, send the file to `url` with `PUT` and these `headers`. The link works for an hour, and only for this exact file.
+
+Claiming a file again replaces the wiki's earlier claim and gives a new link.
+
+## `POST /api/files/confirm`
+
+Checks the uploaded file. Until then, it doesn't count as stored.
+
+```json
+{ "hash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08" }
+```
+
+The answer has `contentType`, `width`, `height` and `detection`, like the one from `check`. A file that is refused (`422`) is deleted, together with the claim. Confirming a file twice does no harm.

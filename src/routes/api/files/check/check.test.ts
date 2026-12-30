@@ -1,6 +1,8 @@
+import type { RequestHandler } from '@sveltejs/kit';
 import { beforeAll, beforeEach, expect, test, vi } from 'vitest';
 import { auth } from '#lib/auth.server.ts';
 import { registerWikis } from '#lib/auth/registerWikis.ts';
+import { HASH, MIB, PNG, send, START } from '#lib/files/files.fixtures.ts';
 import { POST } from './+server.ts';
 
 const findFile = vi.hoisted(() => vi.fn());
@@ -12,31 +14,12 @@ vi.mock('#lib/auth.server.ts', async () => {
 vi.mock('#lib/prisma.server.ts', () => ({ default: { file: { findFirst: findFile } } }));
 vi.mock('#lib/files/storage.server.ts', () => ({ storage: {} }));
 
-const MIB = 1024 ** 2;
-const PNG = Buffer.from(
-	'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
-	'base64'
-);
-const START = Buffer.concat([PNG, Buffer.alloc(16 * 1024 - PNG.length)]);
-const FILE = { hash: 'a'.repeat(64), size: 20 * MIB, start: START.toString('base64') };
+const FILE = { hash: HASH, size: 20 * MIB, start: START.toString('base64') };
 
 let credentials: string;
 
-const check = async (file: object, authorization: string | null = `Basic ${btoa(credentials)}`) => {
-	const request = new Request('https://kappa.wiki/api/files/check', {
-		method: 'POST',
-		headers: { 'content-type': 'application/json', ...(authorization && { authorization }) },
-		body: JSON.stringify(file),
-	});
-
-	try {
-		const res = await POST({ request } as Parameters<typeof POST>[0]);
-		return { status: res.status, ...((await res.json()) as object) };
-	} catch (err) {
-		const { status, body } = err as { status: number; body: { message: string } };
-		return { status, message: body.message };
-	}
-};
+const check = (file: object, as: string | null = credentials) =>
+	send(POST as RequestHandler, file, as);
 
 beforeAll(async () => {
 	const [{ clientId, clientSecret }] = await registerWikis(auth, [
@@ -99,8 +82,8 @@ test('only registered wikis can ask', async () => {
 	const refused = { status: 401, message: 'Unknown wiki or wrong secret.' };
 
 	expect(await check(FILE, null)).toEqual(refused);
-	expect(await check(FILE, `Basic ${btoa(`${clientId}:wrong`)}`)).toEqual(refused);
-	expect(await check(FILE, `Basic ${btoa('someone:else')}`)).toEqual(refused);
+	expect(await check(FILE, `${clientId}:wrong`)).toEqual(refused);
+	expect(await check(FILE, 'someone:else')).toEqual(refused);
 	expect(await check({ ...FILE, client_id: clientId }, null)).toEqual(refused);
 	expect(findFile).not.toHaveBeenCalled();
 });

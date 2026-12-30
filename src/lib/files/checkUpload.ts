@@ -31,7 +31,7 @@ export const checkUpload = async (
 	});
 
 	if (stored) {
-		return { isStored: true, ...stored };
+		return { isStored: true as const, ...stored };
 	}
 
 	const info = await getFileInfo(start);
@@ -46,5 +46,5 @@ export const checkUpload = async (
 		return { error: `The file is too large. Max is ${maxBytes / 1024 ** 2} MiB.` };
 	}
 
-	return { isStored: false, width: null, height: null, ...info };
+	return { isStored: false as const, width: null, height: null, ...info };
 };

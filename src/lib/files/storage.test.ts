@@ -10,9 +10,8 @@ test('an upload link locks the type, size and hash', async () => {
 		secretAccessKey: 'secret',
 		bucket: 'usercontent',
 	});
-	const url = new URL(
-		await storage.getUploadUrl({ hash: HASH, contentType: 'image/png', size: 5000 })
-	);
+	const upload = await storage.getUpload({ hash: HASH, contentType: 'image/png', size: 5000 });
+	const url = new URL(upload.url);
 
 	expect(url.origin).toBe('https://usercontent.account.r2.cloudflarestorage.com');
 	expect(url.pathname).toBe(`/${HASH}`);
@@ -23,4 +22,8 @@ test('an upload link locks the type, size and hash', async () => {
 		'host',
 		'x-amz-checksum-sha256',
 	]);
+	expect(upload.headers).toEqual({
+		'content-type': 'image/png',
+		'x-amz-checksum-sha256': Buffer.from(HASH, 'hex').toString('base64'),
+	});
 });
