@@ -54,8 +54,8 @@
 		{/if}
 		<input
 			name="reason"
-			aria-label="Reason (uploaders can see it)"
-			placeholder="Reason (uploaders can see it)"
+			aria-label="Reason (everyone can see it)"
+			placeholder="Reason (everyone can see it)"
 			required
 			class="min-h-11 border-2 px-4"
 		/>
