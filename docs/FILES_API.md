@@ -10,14 +10,14 @@ Authorization: Basic base64(<ID>:<secret>)
 
 Requests and answers are JSON. Send `Accept: application/json` too, or errors can come back as a web page. When something is wrong, the answer is `{ "status": 422, "message": "Unsupported file type." }`, with one of these:
 
-| Status | Meaning                                                  |
-| ------ | -------------------------------------------------------- |
-| `400`  | The request is wrong.                                    |
-| `401`  | Unknown wiki or wrong secret.                            |
-| `404`  | The wiki or KappaWiki doesn't have the file.             |
-| `409`  | The file hasn't been uploaded yet.                       |
-| `422`  | The file is refused. The message can be shown to people. |
-| `503`  | KappaWiki has no file storage.                           |
+| Status | Meaning                                                       |
+| ------ | ------------------------------------------------------------- |
+| `400`  | The request is wrong.                                         |
+| `401`  | Unknown wiki or wrong secret.                                 |
+| `404`  | The wiki or KappaWiki doesn't have the file.                  |
+| `409`  | The file hasn't been uploaded yet, or the list is incomplete. |
+| `422`  | The file is refused. The message can be shown to people.      |
+| `503`  | KappaWiki has no file storage.                                |
 
 To upload a file:
 
@@ -204,3 +204,53 @@ Finds files on the other wikis that this wiki doesn't have yet. To use one, `add
 ```
 
 There are 50 files on a page. `next` is `null` on the last one.
+
+## `POST /api/files/list`
+
+Sends all files that the wiki has, so that both lists stay the same. Do this once a day, and once before the wiki's first upload if it already has files in the bucket.
+
+Send up to 100 files at a time:
+
+```json
+{
+	"startedAt": null,
+	"files": [
+		{
+			"hash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+			"contentId": "cmb1x2y3z",
+			"name": "forsenE",
+			"isNSFW": false,
+			"uploaderId": "kJ2n…",
+			"createdAt": "2026-03-24T10:00:00.000Z"
+		}
+	]
+}
+```
+
+- `startedAt`: `null` in the first request. After that, the `startedAt` from the first answer.
+- The rest is like in `claim`, and replaces what KappaWiki had for this wiki. `createdAt` is when the wiki got the file.
+
+```json
+{
+	"startedAt": "2026-12-30T10:00:00.000Z",
+	"missing": [],
+	"refused": [{ "hash": "…", "message": "Unsupported file type." }]
+}
+```
+
+- `missing`: files that aren't in the bucket. They are left out.
+- `refused`: files that couldn't be uploaded today. The wiki keeps them, but other wikis can't find or add them.
+
+If a request fails, send it again or start over.
+
+## `POST /api/files/list/finish`
+
+Ends the list, and removes the files that weren't in it from the wiki's files. Other wikis keep them. Files that were added during the list, or in the hour before it, stay.
+
+```json
+{ "startedAt": "2026-12-30T10:00:00.000Z", "total": 1200 }
+```
+
+- `total`: how many files were sent, without the `missing` ones. If fewer arrived, the answer is `409` and nothing is removed.
+
+The answer is `{ "removed": 3 }`. A wiki without files sends one empty list and finishes it with a `total` of 0.

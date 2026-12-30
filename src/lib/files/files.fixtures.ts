@@ -11,10 +11,21 @@ export const PNG = Buffer.from(
 export const START = Buffer.concat([PNG, Buffer.alloc(16 * 1024 - PNG.length)]);
 export const HASH = 'a'.repeat(64);
 
-type FileRow = { hash: string; createdAt: Date; storedAt: Date | null } & Record<string, unknown>;
-type UseRow = { hash: string; clientId: string; isNSFW: boolean } & Record<string, unknown>;
+type FileRow = {
+	hash: string;
+	createdAt: Date;
+	storedAt: Date | null;
+	refusal?: string | null;
+} & Record<string, unknown>;
+type UseRow = {
+	hash: string;
+	clientId: string;
+	isNSFW: boolean;
+	listedAt?: Date;
+} & Record<string, unknown>;
 type ByHash = { where: { hash: string } };
-type ByWiki = { where: { hash: string; clientId?: string } };
+type ByWiki = { where: { hash: string; clientId?: string; file?: object } };
+type ByAge = { where: { clientId: string; listedAt: { lt: Date }; file: object } };
 type ByUse = { where: { hash_clientId: { hash: string; clientId: string } } };
 
 const createTestStorage = () => ({
@@ -44,6 +55,7 @@ const getInfo = ({ contentType, width, height, detection }: FileRow) => ({
 const createTestPrisma = () => {
 	const files: FileRow[] = [];
 	const uses: UseRow[] = [];
+	const lists: { clientId: string; finishedAt: Date }[] = [];
 	const users = [{ id: 'viewer' }];
 
 	const findFile = (hash: string) => files.find((file) => file.hash === hash) ?? null;
@@ -56,12 +68,14 @@ const createTestPrisma = () => {
 		user: {
 			findUnique: ({ where }: { where: { id: string } }) =>
 				Promise.resolve(users.find(({ id }) => id === where.id) ?? null),
+			findMany: ({ where }: { where: { id: { in: string[] } } }) =>
+				Promise.resolve(users.filter(({ id }) => where.id.in.includes(id))),
 		},
 		file: {
 			findFirst: ({ where, select }: ByHash & { select: { uses?: object } }) => {
 				const file = findFile(where.hash);
 				return Promise.resolve(
-					file?.storedAt
+					file?.storedAt && !file.refusal
 						? {
 								...getInfo(file),
 								...(select.uses && {
@@ -72,16 +86,24 @@ const createTestPrisma = () => {
 						: null
 				);
 			},
-			findMany: ({ where }: { where: { createdAt: { lt: Date } } }) =>
+			findMany: ({ where }: { where: { createdAt: { lt: Date } } | { hash: { in: string[] } } }) =>
 				Promise.resolve(
-					files.filter(({ storedAt, createdAt }) => !storedAt && createdAt < where.createdAt.lt)
+					files.filter(({ hash, storedAt, refusal, createdAt }) =>
+						'hash' in where
+							? where.hash.in.includes(hash) && storedAt && !refusal
+							: !storedAt && createdAt < where.createdAt.lt
+					)
 				),
-			upsert: ({ where, create, update }: ByHash & { create: FileRow; update: object }) => {
+			upsert: ({
+				where,
+				create,
+				update,
+			}: ByHash & { create: Partial<FileRow> & { hash: string }; update: object }) => {
 				const file = findFile(where.hash);
 				if (file) {
 					Object.assign(file, update);
 				} else {
-					files.push({ ...create, createdAt: new Date(), storedAt: null });
+					files.push({ createdAt: new Date(), storedAt: null, ...create });
 				}
 				return Promise.resolve();
 			},
@@ -102,7 +124,8 @@ const createTestPrisma = () => {
 					return Promise.resolve(null);
 				}
 				const file = findFile(use.hash) as FileRow;
-				return Promise.resolve({ file: { storedAt: file.storedAt, ...getInfo(file) } });
+				const { storedAt, refusal } = file;
+				return Promise.resolve({ file: { storedAt, refusal, ...getInfo(file) } });
 			},
 			upsert: ({ create, update, ...args }: ByUse & { create: UseRow; update: object }) => {
 				const use = findUse(args);
@@ -120,20 +143,43 @@ const createTestPrisma = () => {
 				found.forEach((use) => Object.assign(use, data));
 				return Promise.resolve(found.map(({ name, isNSFW }) => ({ name, isNSFW })));
 			},
-			deleteMany: ({ where }: ByWiki) =>
+			count: ({ where }: { where: { clientId: string; listedAt: { gte: Date } } }) =>
 				Promise.resolve(
-					remove(
-						uses,
-						({ hash, clientId }) =>
-							hash === where.hash && (!where.clientId || clientId === where.clientId)
-					)
+					uses.filter(
+						({ clientId, listedAt }) =>
+							clientId === where.clientId && listedAt && listedAt >= where.listedAt.gte
+					).length
 				),
+			deleteMany: ({ where }: ByWiki | ByAge) =>
+				Promise.resolve(
+					remove(uses, ({ hash, clientId, listedAt }) => {
+						if ('hash' in where) {
+							return (
+								hash === where.hash &&
+								(!where.clientId || clientId === where.clientId) &&
+								!(where.file && findFile(hash)?.storedAt)
+							);
+						}
+						const { lt } = where.listedAt;
+						const storedAt = findFile(hash)?.storedAt;
+						return Boolean(
+							clientId === where.clientId && listedAt && listedAt < lt && storedAt && storedAt < lt
+						);
+					})
+				),
+		},
+		fileList: {
+			upsert: ({ create }: { create: { clientId: string; finishedAt: Date } }) => {
+				remove(lists, ({ clientId }) => clientId === create.clientId);
+				lists.push(create);
+				return Promise.resolve();
+			},
 		},
 		$transaction: (run: Promise<unknown>[] | ((tx: unknown) => Promise<unknown>)) =>
 			Array.isArray(run) ? Promise.all(run) : run(prisma),
 	};
 
-	return { prisma, files, uses };
+	return { prisma, files, uses, lists };
 };
 
 /** Import this in `vi.mock`, so that the test and the code use the same one. */

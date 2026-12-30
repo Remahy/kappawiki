@@ -48,7 +48,7 @@ const upload = (contentType = 'image/png', start: Uint8Array = START) =>
 beforeAll(async () => {
 	const wikis = await registerWikis(auth, [
 		{ name: 'forsen.wiki', url: 'https://forsen.wiki' },
-		{ name: 'nymn.wiki', url: 'https://nymn.wiki' },
+		{ name: 'nymn.kappa.wiki', url: 'https://nymn.kappa.wiki' },
 	]);
 	[forsen, nymn] = wikis.map(({ clientId, clientSecret }) => `${clientId}:${clientSecret}`);
 });
@@ -76,6 +76,7 @@ test('a new file is claimed, uploaded and confirmed', async () => {
 			name: 'forsenE',
 			isNSFW: false,
 			uploaderId: 'viewer',
+			listedAt: expect.any(Date) as Date,
 		},
 	]);
 	expect(await confirm()).toEqual({ status: 409, message: 'The file has not been uploaded yet.' });
@@ -150,6 +151,21 @@ test("a wiki can't confirm a file that it hasn't claimed", async () => {
 
 	expect(await confirm(nymn)).toEqual(NOT_CLAIMED);
 	expect(storage.read).not.toHaveBeenCalled();
+});
+
+test('uploading a refused old file again repairs it, and never deletes it', async () => {
+	const long = new Date(0);
+	files.push({ hash: HASH, createdAt: long, storedAt: long, refusal: 'Stored as text/html.' });
+	expect(await claim(FILE)).toMatchObject({ isStored: false });
+
+	upload('text/html');
+	expect(await confirm()).toMatchObject({ status: 422 });
+	expect(storage.delete).not.toHaveBeenCalled();
+	expect(files).toHaveLength(1);
+
+	upload();
+	expect(await confirm()).toEqual({ status: 200, ...PNG_INFO });
+	expect(files[0].refusal).toBeNull();
 });
 
 test('a claim needs a name and an ID', async () => {

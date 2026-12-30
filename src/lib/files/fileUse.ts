@@ -46,6 +46,7 @@ export const prepareUse = async (
 		...use,
 		isNSFW: use.isNSFW || nsfwUse !== null,
 		uploaderId: uploader?.id ?? null,
+		listedAt: new Date(),
 	};
 
 	return {
@@ -65,7 +66,7 @@ export const addFile = async (
 	{ name, ...use }: z.infer<typeof addSchema>
 ) => {
 	const file = await prisma.file.findFirst({
-		where: { hash: use.hash, storedAt: { not: null } },
+		where: { hash: use.hash, storedAt: { not: null }, refusal: null },
 		select: {
 			contentType: true,
 			size: true,

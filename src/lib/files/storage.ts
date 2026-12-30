@@ -4,6 +4,7 @@ import {
 	NoSuchKey,
 	PutObjectCommand,
 	S3Client,
+	S3ServiceException,
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
@@ -75,6 +76,10 @@ export const createStorage = ({ endpoint, bucket, ...credentials }: Settings) =>
 			} catch (err) {
 				if (err instanceof NoSuchKey) {
 					return null;
+				}
+				// An empty file has no first bytes.
+				if (err instanceof S3ServiceException && err.name === 'InvalidRange') {
+					return { size: 0, start: new Uint8Array() };
 				}
 				throw err;
 			}

@@ -54,6 +54,7 @@ export const searchFiles = async (prisma: PrismaClient, clientId: string, search
 	const files = await prisma.file.findMany({
 		where: {
 			storedAt: { not: null },
+			refusal: null,
 			uses: { some: {}, none: { clientId } },
 			AND: [
 				types.length ? { OR: types.map(isType) } : {},

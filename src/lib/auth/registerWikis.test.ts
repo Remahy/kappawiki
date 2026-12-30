@@ -5,7 +5,7 @@ import { registerWikis } from './registerWikis.ts';
 import { createTestAuth, getCookies, ORIGIN } from './auth.fixtures.ts';
 
 const FORSEN = { name: 'forsen.wiki', url: 'https://forsen.wiki' };
-const NYMN = { name: 'nymn.wiki', url: 'https://nymn.wiki' };
+const NYMN = { name: 'nymn.kappa.wiki', url: 'https://nymn.kappa.wiki' };
 const CODE_VERIFIER = 'code-verifier-code-verifier-code-verifier-1';
 
 type TestAuth = ReturnType<typeof createTestAuth>;
@@ -119,7 +119,7 @@ test('logs in on two wikis, and logs out of both at once', async () => {
 
 	const second = await send(getAuthorizePath(NYMN, nymn), { headers: { cookie } });
 	const nymnURL = second.headers.get('location') ?? '';
-	expect(nymnURL).toMatch(/^https:\/\/nymn\.wiki\/auth\/callback\/kappa\?/);
+	expect(nymnURL).toMatch(/^https:\/\/nymn\.kappa\.wiki\/auth\/callback\/kappa\?/);
 	const nymnTokens = await getTokens(testAuth, NYMN, nymn, nymnURL);
 	expect(await isActive(testAuth, nymn, nymnTokens.access_token)).toBe(true);
 
@@ -132,7 +132,7 @@ test('logs in on two wikis, and logs out of both at once', async () => {
 	await vi.waitFor(() =>
 		expect(sendToWiki.mock.calls.map(([url]) => url).sort()).toEqual([
 			'https://forsen.wiki/backchannel-logout',
-			'https://nymn.wiki/backchannel-logout',
+			'https://nymn.kappa.wiki/backchannel-logout',
 		])
 	);
 	expect(

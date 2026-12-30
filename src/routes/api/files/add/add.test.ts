@@ -38,7 +38,7 @@ const getUse = (wiki: string) => uses.find(({ clientId }) => clientId === wiki.s
 beforeAll(async () => {
 	const wikis = await registerWikis(auth, [
 		{ name: 'forsen.wiki', url: 'https://forsen.wiki' },
-		{ name: 'nymn.wiki', url: 'https://nymn.wiki' },
+		{ name: 'nymn.kappa.wiki', url: 'https://nymn.kappa.wiki' },
 	]);
 	[forsen, nymn] = wikis.map(({ clientId, clientSecret }) => `${clientId}:${clientSecret}`);
 });
@@ -83,6 +83,13 @@ test('a file that is not in storage is not added', async () => {
 	files[0].storedAt = null;
 
 	expect(await add()).toEqual({ status: 404, message: 'The file is not in storage.' });
+	expect(uses).toHaveLength(1);
+});
+
+test('a refused old file is not added', async () => {
+	files[0].refusal = 'Unsupported file type.';
+
+	expect(await add()).toMatchObject({ status: 404 });
 	expect(uses).toHaveLength(1);
 });
 

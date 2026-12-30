@@ -5,7 +5,7 @@ import { PAGE_SIZE, searchFiles, searchSchema } from './searchFiles.ts';
 const HASH = 'a'.repeat(64);
 const DATE = '2026-12-30T10:00:00.000Z';
 const FORSEN = { name: 'forsen.wiki', uri: 'https://forsen.wiki' };
-const NYMN = { name: 'nymn.wiki', uri: 'https://nymn.wiki' };
+const NYMN = { name: 'nymn.kappa.wiki', uri: 'https://nymn.kappa.wiki' };
 const FILE = {
 	hash: HASH,
 	contentType: 'image/png',
@@ -40,7 +40,7 @@ test('a file has the name that was searched for, and says which wikis have it', 
 			isNSFW: true,
 			wikis: [
 				{ name: 'forsen.wiki', url: 'https://forsen.wiki' },
-				{ name: 'nymn.wiki', url: 'https://nymn.wiki' },
+				{ name: 'nymn.kappa.wiki', url: 'https://nymn.kappa.wiki' },
 			],
 		},
 	]);
