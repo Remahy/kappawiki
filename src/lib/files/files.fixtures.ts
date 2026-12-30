@@ -14,6 +14,7 @@ export const HASH = 'a'.repeat(64);
 type FileRow = { hash: string; storedAt: Date | null } & Record<string, unknown>;
 type UseRow = { hash: string; clientId: string; isNSFW: boolean } & Record<string, unknown>;
 type ByHash = { where: { hash: string } };
+type ByWiki = { where: { hash: string; clientId?: string } };
 type ByUse = { where: { hash_clientId: { hash: string; clientId: string } } };
 
 const createTestStorage = () => ({
@@ -57,9 +58,19 @@ const createTestPrisma = () => {
 				Promise.resolve(users.find(({ id }) => id === where.id) ?? null),
 		},
 		file: {
-			findFirst: ({ where }: ByHash) => {
+			findFirst: ({ where, select }: ByHash & { select: { uses?: object } }) => {
 				const file = findFile(where.hash);
-				return Promise.resolve(file?.storedAt ? getInfo(file) : null);
+				return Promise.resolve(
+					file?.storedAt
+						? {
+								...getInfo(file),
+								...(select.uses && {
+									size: file.size,
+									uses: uses.filter(({ hash }) => hash === where.hash).slice(0, 1),
+								}),
+							}
+						: null
+				);
 			},
 			upsert: ({ where, create, update }: ByHash & { create: FileRow; update: object }) => {
 				const file = findFile(where.hash);
@@ -98,8 +109,21 @@ const createTestPrisma = () => {
 				}
 				return Promise.resolve();
 			},
-			deleteMany: ({ where }: ByHash) =>
-				Promise.resolve(remove(uses, ({ hash }) => hash === where.hash)),
+			updateManyAndReturn: ({ where, data }: ByWiki & { data: Partial<UseRow> }) => {
+				const found = uses.filter(
+					({ hash, clientId }) => hash === where.hash && clientId === where.clientId
+				);
+				found.forEach((use) => Object.assign(use, data));
+				return Promise.resolve(found.map(({ name, isNSFW }) => ({ name, isNSFW })));
+			},
+			deleteMany: ({ where }: ByWiki) =>
+				Promise.resolve(
+					remove(
+						uses,
+						({ hash, clientId }) =>
+							hash === where.hash && (!where.clientId || clientId === where.clientId)
+					)
+				),
 		},
 		$transaction: (run: Promise<unknown>[] | ((tx: unknown) => Promise<unknown>)) =>
 			Array.isArray(run) ? Promise.all(run) : run(prisma),

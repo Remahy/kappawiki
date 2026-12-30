@@ -14,6 +14,8 @@ Requests and answers are JSON. Send `Accept: application/json` too, or errors ca
 | ------ | -------------------------------------------------------- |
 | `400`  | The request is wrong.                                    |
 | `401`  | Unknown wiki or wrong secret.                            |
+| `404`  | The wiki or KappaWiki doesn't have the file.             |
+| `409`  | The file hasn't been uploaded yet.                       |
 | `422`  | The file is refused. The message can be shown to people. |
 | `503`  | KappaWiki has no file storage.                           |
 
@@ -125,3 +127,39 @@ Checks the uploaded file. Until then, it doesn't count as stored.
 ```
 
 The answer has `contentType`, `width`, `height` and `detection`, like the one from `check`. A file that is refused (`422`) is deleted, together with the claim. Confirming a file twice does no harm.
+
+## `POST /api/files/add`
+
+Adds a file that KappaWiki already has, for example from another wiki. Unlike `claim`, it doesn't need the file itself.
+
+```json
+{
+	"hash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+	"contentId": "cmb1x2y3z",
+	"uploaderId": "kJ2n…"
+}
+```
+
+`uploaderId` is whoever added it, and can be left out. `name` and `isNSFW` can be sent too, like in `claim`. Without a `name`, the file keeps the name from the wiki that had it first.
+
+```json
+{
+	"contentType": "image/png",
+	"size": 52100,
+	"width": 640,
+	"height": 480,
+	"detection": { "source": "file-type", "label": "png" },
+	"name": "forsenE",
+	"isNSFW": false
+}
+```
+
+## `POST /api/files/update`
+
+Changes the file's name or NSFW mark, only on this wiki. Takes the `hash`, and `name`, `isNSFW` or both. The answer has the new `name` and `isNSFW`.
+
+## `POST /api/files/release`
+
+Removes a file from the wiki's files. Other wikis keep it. Takes the `hash`.
+
+The answer is `{ "isReleased": true }`, or `false` if the wiki didn't have the file.

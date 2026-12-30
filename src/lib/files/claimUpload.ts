@@ -1,14 +1,10 @@
-import { z } from 'zod';
+import type { z } from 'zod';
 import type { PrismaClient } from '../../generated/prisma/client.ts';
 import { checkUpload, uploadSchema } from './checkUpload.ts';
+import { newUseFields, prepareUse } from './fileUse.ts';
 import type { Storage } from './storage.ts';
 
-export const claimSchema = uploadSchema.safeExtend({
-	contentId: z.string().min(1).max(255),
-	name: z.string().min(1).max(255),
-	isNSFW: z.boolean().default(false),
-	uploaderId: z.string().nullable().default(null),
-});
+export const claimSchema = uploadSchema.safeExtend(newUseFields);
 
 /** Adds a file to a wiki's files, with a link to upload it if it isn't here yet. */
 export const claimUpload = async (
@@ -24,28 +20,19 @@ export const claimUpload = async (
 		return result;
 	}
 
-	const [uploader, nsfwUse] = await Promise.all([
-		uploaderId === null
-			? null
-			: prisma.user.findUnique({ where: { id: uploaderId }, select: { id: true } }),
-		prisma.fileUse.findFirst({ where: { hash, isNSFW: true }, select: { hash: true } }),
-	]);
-	const use = {
+	const { isNSFW: isAnyNSFW, save } = await prepareUse(prisma, {
+		hash,
+		clientId,
 		contentId,
 		name,
-		isNSFW: isNSFW || nsfwUse !== null,
-		uploaderId: uploader?.id ?? null,
-	};
-	const saveUse = prisma.fileUse.upsert({
-		where: { hash_clientId: { hash, clientId } },
-		create: { hash, clientId, ...use },
-		update: use,
+		isNSFW,
+		uploaderId,
 	});
 
 	if (result.isStored) {
-		await saveUse;
+		await save;
 
-		return { ...result, isNSFW: use.isNSFW, upload: null };
+		return { ...result, isNSFW: isAnyNSFW, upload: null };
 	}
 
 	const { contentType, width, height, detection } = result;
@@ -57,12 +44,12 @@ export const claimUpload = async (
 			// The new link needs time too, before the upload counts as abandoned.
 			update: { createdAt: new Date() },
 		}),
-		saveUse,
+		save,
 	]);
 
 	return {
 		...result,
-		isNSFW: use.isNSFW,
+		isNSFW: isAnyNSFW,
 		upload: await storage.getUpload({ hash, contentType, size }),
 	};
 };
