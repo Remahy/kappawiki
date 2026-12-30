@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { SITE_NAME } from '$app/env/public';
 	import { invalidateAll } from '$app/navigation';
 	import { authClient } from '#lib/authClient.ts';
 	import Button from './Button.svelte';
@@ -36,7 +37,9 @@
 
 	const deleteEverything = async () => {
 		if (
-			!confirm('Delete your account on KappaWiki and all wikis? Your account will be anonymized.')
+			!confirm(
+				`Delete your account on ${SITE_NAME} and all wikis? Your account will be anonymized.`
+			)
 		) {
 			return;
 		}

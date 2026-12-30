@@ -50,7 +50,7 @@ export const GET: RequestHandler = async ({ request }) => {
 		{
 			headers: {
 				'Cache-Control': 'private, no-store',
-				'Content-Disposition': 'attachment; filename="kappawiki_data.json"',
+				'Content-Disposition': 'attachment; filename="my_data.json"',
 			},
 		}
 	);

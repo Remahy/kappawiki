@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { SITE_NAME } from '$app/env/public';
 	import { invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { authClient } from '#lib/authClient.ts';
@@ -18,7 +19,7 @@
 
 <Head description="Home of the streamer wikis." />
 
-<h1>KappaWiki</h1>
+<h1>{SITE_NAME}</h1>
 {#if data.user}
 	<p>Logged in as <b>{data.user.name}</b></p>
 	{#if data.user.banReason}
