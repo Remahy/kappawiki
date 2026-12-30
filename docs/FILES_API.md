@@ -96,7 +96,7 @@ Adds a file to the wiki's files. Takes everything that `check` takes and does th
 }
 ```
 
-- `contentId`: the file's ID on the wiki.
+- `contentId`: the file's ID on the wiki. KappaWiki links to `/content/<contentId>` on the wiki.
 - `name`: the file's name on the wiki, at most 255 characters.
 - `isNSFW`: can be left out.
 - `uploaderId`: the uploader's KappaWiki ID (`sub` in the login). Can be left out. An ID that doesn't exist is ignored.

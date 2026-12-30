@@ -9,6 +9,12 @@
 		@apply bg-white text-black dark:bg-black dark:text-white;
 	}
 
+	/* Without a background, some browsers open the list in white, also in dark mode. */
+	select,
+	option {
+		@apply bg-white dark:bg-black;
+	}
+
 	h1 {
 		@apply text-5xl font-bold tracking-tight sm:text-7xl;
 	}

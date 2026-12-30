@@ -46,8 +46,11 @@ const isAfter = ({ after, order }: Search): Prisma.FileWhereInput => {
 		: { OR: [{ createdAt: { gt: createdAt } }, { createdAt, hash: { gt: hash } }] };
 };
 
-/** Files of the other wikis that this wiki doesn't have. */
-export const searchFiles = async (prisma: PrismaClient, clientId: string, search: Search) => {
+const findFiles = async (
+	prisma: PrismaClient,
+	uses: Prisma.FileUseListRelationFilter,
+	search: Search
+) => {
 	const { query, types } = search;
 	const order = search.order === 'newest' ? 'desc' : 'asc';
 
@@ -55,7 +58,7 @@ export const searchFiles = async (prisma: PrismaClient, clientId: string, search
 		where: {
 			storedAt: { not: null },
 			refusal: null,
-			uses: { some: {}, none: { clientId } },
+			uses,
 			AND: [
 				types.length ? { OR: types.map(isType) } : {},
 				query
@@ -102,3 +105,10 @@ export const searchFiles = async (prisma: PrismaClient, clientId: string, search
 		next: last && `${last.createdAt.toISOString()}_${last.hash}`,
 	};
 };
+
+/** Files of the other wikis that this wiki doesn't have. */
+export const searchFiles = (prisma: PrismaClient, clientId: string, search: Search) =>
+	findFiles(prisma, { some: {}, none: { clientId } }, search);
+
+export const browseFiles = (prisma: PrismaClient, wiki: string, search: Search) =>
+	findFiles(prisma, { some: wiki ? { wiki: { name: wiki } } : {} }, search);

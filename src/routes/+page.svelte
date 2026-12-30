@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { SITE_NAME } from '$app/env/public';
+	import { SITE_NAME, STATIC_DOMAIN } from '$app/env/public';
 	import { invalidateAll } from '$app/navigation';
 	import { resolve } from '$app/paths';
 	import { authClient } from '#lib/authClient.ts';
@@ -29,9 +29,15 @@
 	{#if data.user.isAdmin}
 		<a href={resolve('/bans')} class="underline">Bans</a>
 	{/if}
+	{#if STATIC_DOMAIN}
+		<a href={resolve('/files')} class="underline">All files</a>
+	{/if}
 	<a href={resolve('/my-data')} class="underline">Download my data</a>
 	<Accounts wikis={data.user.wikis} />
 {:else}
 	<p>Home of the streamer wikis.</p>
 	<LoginButton />
+	{#if STATIC_DOMAIN}
+		<a href={resolve('/files')} class="underline">All files</a>
+	{/if}
 {/if}

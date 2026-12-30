@@ -33,4 +33,14 @@ export const variables = defineEnvVars({
 		description: 'Secret for the file storage.',
 	},
 	CLOUDFLARE_R2_BUCKET_NAME: { schema: optional, description: 'Bucket in the file storage.' },
+	STATIC_DOMAIN: {
+		schema: optional,
+		public: true,
+		description: 'Public address of the files. Without it there are no pages about them.',
+	},
+	CLOUDFLARE_IMAGES: {
+		schema: (value?: string) => value !== 'false',
+		public: true,
+		description: 'Whether Cloudflare makes the thumbnails. Set to false for a local S3 mock.',
+	},
 });
