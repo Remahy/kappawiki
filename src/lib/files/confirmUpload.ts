@@ -2,7 +2,6 @@ import type { PrismaClient } from '../../generated/prisma/client.ts';
 import { checkStoredFile } from './checkFile.ts';
 import type { Storage } from './storage.ts';
 
-/** Checks what was really uploaded, and deletes it if it isn't allowed. */
 export const confirmUpload = async (prisma: PrismaClient, storage: Storage, hash: string) => {
 	const stored = await storage.read(hash);
 

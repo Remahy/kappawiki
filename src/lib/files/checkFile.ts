@@ -49,7 +49,6 @@ export const getFileInfo = async (start: Uint8Array): Promise<FileInfo | { error
 	return { contentType, ...dimensions, detection };
 };
 
-/** What the file in storage is, and whether it can stay there. */
 export const checkStoredFile = async ({
 	contentType,
 	size,
