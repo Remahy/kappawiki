@@ -1,11 +1,12 @@
 import { error } from '@sveltejs/kit';
 import { STATIC_DOMAIN } from '$app/env/public';
+import { getAdminId } from '#lib/auth/admin.server.ts';
 import { getDateText } from '#lib/dateText.ts';
 import { getWikiFileURL } from '#lib/files/wikiFileURL.ts';
 import prisma from '#lib/prisma.server.ts';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ params: { hash } }) => {
+export const load: PageServerLoad = async ({ request, params: { hash } }) => {
 	const file =
 		STATIC_DOMAIN &&
 		(await prisma.file.findFirst({
@@ -36,6 +37,7 @@ export const load: PageServerLoad = async ({ params: { hash } }) => {
 
 	return {
 		hash,
+		isAdmin: (await getAdminId(request)) !== null,
 		...info,
 		size: Number(size),
 		date: getDateText(createdAt),

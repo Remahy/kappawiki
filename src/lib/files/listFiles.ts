@@ -79,22 +79,30 @@ export const listFiles = async (
 	const hashes = files.map(({ hash }) => hash);
 	const uploaderIds = files.flatMap(({ uploaderId }) => uploaderId ?? []);
 
-	const [knownFiles, uploaders] = await Promise.all([
+	const [knownFiles, uploaders, blockedFiles] = await Promise.all([
 		prisma.file.findMany({
 			where: { hash: { in: hashes }, storedAt: { not: null }, refusal: null },
 			select: { hash: true },
 		}),
 		prisma.user.findMany({ where: { id: { in: uploaderIds } }, select: { id: true } }),
+		prisma.blockedFile.findMany({
+			where: { hash: { in: hashes } },
+			select: { hash: true, reason: true },
+		}),
 	]);
 
 	const known = new Set(knownFiles.map(({ hash }) => hash));
+	const blocked = new Set(blockedFiles.map(({ hash }) => hash));
 	const userIds = new Set(uploaders.map(({ id }) => id));
 	const newFiles = await readFiles(
 		storage,
 		// In the same order for every wiki, so that two lists never wait for each other.
-		hashes.filter((hash) => !known.has(hash)).sort()
+		hashes.filter((hash) => !known.has(hash) && !blocked.has(hash)).sort()
 	);
-	const missing = new Set(newFiles.flatMap(({ hash, data }) => (data ? [] : hash)));
+	const missing = new Set([
+		...blocked,
+		...newFiles.flatMap(({ hash, data }) => (data ? [] : hash)),
+	]);
 
 	const sent = files
 		.filter(({ hash }) => !missing.has(hash))
@@ -127,6 +135,7 @@ export const listFiles = async (
 	return {
 		startedAt: startedAt ?? now,
 		missing: [...missing],
+		blocked: blockedFiles,
 		refused: newFiles.flatMap(({ hash, data }) =>
 			data?.refusal ? { hash, message: data.refusal } : []
 		),

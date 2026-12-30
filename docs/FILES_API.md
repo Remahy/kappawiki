@@ -240,11 +240,13 @@ Send up to 100 files at a time:
 {
 	"startedAt": "2026-12-30T10:00:00.000Z",
 	"missing": [],
+	"blocked": [],
 	"refused": [{ "hash": "…", "message": "Unsupported file type." }]
 }
 ```
 
 - `missing`: files that aren't in the bucket. They are left out.
+- `blocked`: which of the `missing` files were taken down by an admin of KappaWiki, as `{ "hash": "…", "reason": "…" }`. They can't be uploaded again, so the wiki should remove them.
 - `refused`: files that couldn't be uploaded today. The wiki keeps them, but other wikis can't find or add them.
 
 If a request fails, send it again or start over.

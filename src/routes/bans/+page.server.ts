@@ -1,23 +1,10 @@
 import { error } from '@sveltejs/kit';
 import type { Prisma } from '../../generated/prisma/client.ts';
-import { auth } from '#lib/auth.server.ts';
-import { getBan } from '#lib/auth/bans.ts';
+import { requireAdminId } from '#lib/auth/admin.server.ts';
 import { getDateText } from '#lib/dateText.ts';
+import { getText } from '#lib/formText.ts';
 import prisma from '#lib/prisma.server.ts';
 import type { Actions, PageServerLoad } from './$types';
-
-const getAdminId = async (request: Request) => {
-	const session = await auth.api.getSession({
-		headers: request.headers,
-		query: { disableRefresh: true },
-	});
-
-	if (session?.user.role !== 'admin' || (await getBan(prisma, session.user.id))) {
-		error(404, 'Not Found');
-	}
-
-	return session.user.id;
-};
 
 const getAccounts = (where: Prisma.AccountWhereInput) =>
 	prisma.account.findMany({
@@ -65,18 +52,8 @@ const getBanned = async () => {
 	}));
 };
 
-const getText = (formData: FormData, name: string) => {
-	const value = formData.get(name);
-
-	if (typeof value !== 'string' || !value.trim()) {
-		error(400, `Missing ${name}`);
-	}
-
-	return value.trim();
-};
-
 export const load: PageServerLoad = async ({ request, url }) => {
-	await getAdminId(request);
+	await requireAdminId(request);
 
 	const search = url.searchParams.get('search')?.trim() ?? '';
 
@@ -89,7 +66,7 @@ export const load: PageServerLoad = async ({ request, url }) => {
 
 export const actions: Actions = {
 	ban: async ({ request }) => {
-		const bannedById = await getAdminId(request);
+		const bannedById = await requireAdminId(request);
 		const formData = await request.formData();
 		const twitchId = getText(formData, 'twitchId');
 		const reason = getText(formData, 'reason');
@@ -105,7 +82,7 @@ export const actions: Actions = {
 		});
 	},
 	unban: async ({ request }) => {
-		await getAdminId(request);
+		await requireAdminId(request);
 		await prisma.ban.deleteMany({
 			where: { twitchId: getText(await request.formData(), 'twitchId') },
 		});

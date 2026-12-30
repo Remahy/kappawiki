@@ -76,6 +76,21 @@ model FileUse {
   @@map("fileUse")
 }
 
+/// Files that were taken down. They can't be uploaded again.
+model BlockedFile {
+  hash String @id
+
+  reason String
+
+  blockedBy   User?   @relation(fields: [blockedById], references: [id], onDelete: SetNull)
+  blockedById String?
+
+  createdAt DateTime  @default(now())
+  deletedAt DateTime? /// When it was deleted again, after all earlier upload links had expired.
+
+  @@map("blockedFile")
+}
+
 /// When a wiki last sent all its files.
 model FileList {
   wiki     OauthClient @relation(fields: [clientId], references: [clientId], onDelete: Cascade)
@@ -106,8 +121,9 @@ model User {
   oauthaccesstokens  OauthAccessToken[]
   oauthconsents      OauthConsent[]
 
-  bansGiven Ban[]
-  fileUses  FileUse[]
+  bansGiven    Ban[]
+  fileUses     FileUse[]
+  blockedFiles BlockedFile[]
 
   @@unique([email])
   @@map("user")

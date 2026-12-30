@@ -4,6 +4,7 @@ import { load } from './+page.server.ts';
 const { prisma } = vi.hoisted(() => ({ prisma: { file: { findFirst: vi.fn() } } }));
 
 vi.mock('$app/env/public', () => ({ STATIC_DOMAIN: 'https://cdn.kappa.wiki' }));
+vi.mock('#lib/auth/admin.server.ts', () => ({ getAdminId: () => null }));
 vi.mock('#lib/prisma.server.ts', () => ({ default: prisma }));
 
 const HASH = 'a'.repeat(64);

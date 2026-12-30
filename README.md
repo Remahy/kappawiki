@@ -88,6 +88,10 @@ npm run make-admin <Twitch ID>
 
 The Twitch ID is `accountId` in the `account` table.
 
+## Taking down a file
+
+Admins can open `/blocked-files` or click "Delete and block" on a file's page. The file is deleted for all wikis and can't be uploaded again. Uploaders can see the reason.
+
 ## Registering a wiki
 
 Wikis can only log people in through KappaWiki after they have been registered:

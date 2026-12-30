@@ -25,10 +25,17 @@ export const checkUpload = async (
 	prisma: PrismaClient,
 	{ hash, size, start, isModerator }: z.infer<typeof uploadSchema>
 ) => {
-	const stored = await prisma.file.findFirst({
-		where: { hash, storedAt: { not: null }, refusal: null },
-		select: { contentType: true, width: true, height: true, detection: true },
-	});
+	const [blocked, stored] = await Promise.all([
+		prisma.blockedFile.findUnique({ where: { hash }, select: { reason: true } }),
+		prisma.file.findFirst({
+			where: { hash, storedAt: { not: null }, refusal: null },
+			select: { contentType: true, width: true, height: true, detection: true },
+		}),
+	]);
+
+	if (blocked) {
+		return { error: `This file was taken down. Reason: ${blocked.reason}` };
+	}
 
 	if (stored) {
 		return { isStored: true as const, ...stored };

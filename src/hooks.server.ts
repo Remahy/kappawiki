@@ -2,6 +2,7 @@ import type { ServerInit } from '@sveltejs/kit/hooks';
 import { auth } from '#lib/auth.server.ts';
 import { removeExpiredLogins } from '#lib/auth/expiredLogins.ts';
 import { cleanUpUploads } from '#lib/files/abandonedUploads.ts';
+import { deleteBlockedFiles } from '#lib/files/blockedFiles.ts';
 import { getMagika } from '#lib/files/detectType.ts';
 import { storage } from '#lib/files/storage.server.ts';
 import { deleteUnusedFiles } from '#lib/files/unusedFiles.ts';
@@ -26,6 +27,17 @@ const cleanUpLogins = async () => {
 	}
 };
 
+const cleanUpBlockedFiles = async () => {
+	if (!storage) {
+		return;
+	}
+	try {
+		await deleteBlockedFiles(prisma, storage);
+	} catch (err) {
+		console.error('Could not delete blocked files.', err);
+	}
+};
+
 const cleanUpFiles = async () => {
 	if (!storage) {
 		return;
@@ -46,6 +58,7 @@ export const init: ServerInit = () => {
 	setInterval(() => {
 		void deliverPurges();
 		void cleanUpLogins();
+		void cleanUpBlockedFiles();
 	}, FIVE_MINUTES_IN_MS).unref();
 	void cleanUpFiles();
 	setInterval(() => void cleanUpFiles(), DAY_IN_MS).unref();

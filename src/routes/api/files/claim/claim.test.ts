@@ -19,7 +19,7 @@ vi.mock('#lib/files/storage.server.ts', async () => {
 	return { storage: testFiles.storage };
 });
 
-const { files, uses, storage } = testFiles;
+const { blocked, files, uses, storage } = testFiles;
 const FILE = {
 	hash: HASH,
 	size: 5 * MIB,
@@ -55,6 +55,7 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
+	blocked.length = 0;
 	files.length = 0;
 	uses.length = 0;
 	storage.read.mockReset().mockResolvedValue(null);
@@ -110,6 +111,16 @@ test('a file that another wiki has is only added, with its NSFW mark', async () 
 		{ name: 'forsenE', isNSFW: true },
 		{ name: 'monkaS', isNSFW: true },
 	]);
+});
+
+test('a blocked file cannot be uploaded again', async () => {
+	blocked.push({ hash: HASH, reason: 'Spam', createdAt: new Date(), deletedAt: null });
+
+	expect(await claim(FILE)).toEqual({
+		status: 422,
+		message: 'This file was taken down. Reason: Spam',
+	});
+	expect(uses).toEqual([]);
 });
 
 test('claiming again replaces the earlier claim', async () => {
