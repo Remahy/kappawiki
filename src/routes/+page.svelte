@@ -28,6 +28,7 @@
 	<Button onclick={logOut}>Log out</Button>
 	{#if data.user.isAdmin}
 		<a href={resolve('/bans')} class="underline">Bans</a>
+		<a href={resolve('/blocked-files')} class="underline">Blocked files</a>
 	{/if}
 	{#if STATIC_DOMAIN}
 		<a href={resolve('/files')} class="underline">All files</a>

@@ -53,4 +53,7 @@
 		</li>
 	{/each}
 </ul>
+{#if data.isAdmin}
+	<a href={resolve(`/blocked-files?file=${data.hash}`)} class="underline">Delete and block</a>
+{/if}
 <a href={resolve('/files')} class="underline">All files</a>

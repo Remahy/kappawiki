@@ -24,6 +24,7 @@ type UseRow = {
 	isNSFW: boolean;
 	listedAt?: Date;
 } & Record<string, unknown>;
+type BlockRow = { hash: string; reason: string; createdAt: Date; deletedAt: Date | null };
 type ByHash = { where: { hash: string; uses?: object } };
 type ByWiki = { where: { hash: string; clientId?: string; file?: object } };
 type ByAge = { where: { clientId: string; listedAt: { lt: Date }; file: object } };
@@ -36,6 +37,7 @@ const createTestStorage = () => ({
 	),
 	read: vi.fn((_hash: string): Promise<StoredFile | null> => Promise.resolve(null)),
 	delete: vi.fn((_hash: string) => Promise.resolve()),
+	clearCache: vi.fn((_hash: string) => Promise.resolve()),
 });
 
 const remove = <T>(rows: T[], isRemoved: (row: T) => boolean) => {
@@ -60,6 +62,7 @@ const createTestPrisma = () => {
 	const clients: { clientId: string; name: string }[] = [];
 	const lists: { clientId: string; finishedAt: Date }[] = [];
 	const users = [{ id: 'viewer' }];
+	const blocked: BlockRow[] = [];
 
 	const findFile = (hash: string) => files.find((file) => file.hash === hash) ?? null;
 	const findUse = ({ where: { hash_clientId } }: ByUse) =>
@@ -151,7 +154,9 @@ const createTestPrisma = () => {
 				Promise.resolve(
 					remove(
 						files,
-						(file) => file.hash === where.hash && (where.uses ? !isUsed(file) : !file.storedAt)
+						(file) =>
+							file.hash === where.hash &&
+							(where.uses ? !isUsed(file) : !('storedAt' in where) || !file.storedAt)
 					)
 				),
 		},
@@ -215,11 +220,36 @@ const createTestPrisma = () => {
 				return Promise.resolve();
 			},
 		},
+		blockedFile: {
+			findUnique: ({ where }: ByHash) =>
+				Promise.resolve(blocked.find(({ hash }) => hash === where.hash) ?? null),
+			findMany: ({ where }: { where: { hash: { in: string[] } } | { createdAt: { lt: Date } } }) =>
+				Promise.resolve(
+					blocked
+						.filter(({ hash, createdAt, deletedAt }) =>
+							'hash' in where
+								? where.hash.in.includes(hash)
+								: !deletedAt && createdAt < where.createdAt.lt
+						)
+						.map(({ hash, reason }) => ({ hash, reason }))
+				),
+			upsert: ({ create }: { create: BlockRow }) => {
+				remove(blocked, ({ hash }) => hash === create.hash);
+				blocked.push(create);
+				return Promise.resolve();
+			},
+			updateMany: ({ where, data }: ByHash & { data: object }) => {
+				blocked
+					.filter(({ hash }) => hash === where.hash)
+					.forEach((file) => Object.assign(file, data));
+				return Promise.resolve();
+			},
+		},
 		$transaction: (run: Promise<unknown>[] | ((tx: unknown) => Promise<unknown>)) =>
 			Array.isArray(run) ? Promise.all(run) : run(prisma),
 	};
 
-	return { prisma, files, uses, lists, clients };
+	return { prisma, blocked, files, uses, lists, clients };
 };
 
 /** Import this in `vi.mock`, so that the test and the code use the same one. */

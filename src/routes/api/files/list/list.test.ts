@@ -19,7 +19,7 @@ vi.mock('#lib/files/storage.server.ts', async () => {
 	return { storage: testFiles.storage };
 });
 
-const { files, uses, lists, storage } = testFiles;
+const { blocked, files, uses, lists, storage } = testFiles;
 const MINUTE_IN_MS = 60 * 1000;
 const OTHER_HASH = 'b'.repeat(64);
 const CREATED_AT = '2026-03-24T10:00:00.000Z';
@@ -60,6 +60,7 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
+	blocked.length = 0;
 	files.length = 0;
 	uses.length = 0;
 	lists.length = 0;
@@ -71,6 +72,7 @@ test('an unknown file is read from storage, a known one is not', async () => {
 		status: 200,
 		startedAt: expect.any(String) as string,
 		missing: [],
+		blocked: [],
 		refused: [],
 	});
 	expect(files).toEqual([
@@ -100,6 +102,20 @@ test('an unknown file is read from storage, a known one is not', async () => {
 			listedAt: expect.any(Date) as Date,
 		},
 	]);
+});
+
+test('a blocked file is reported as missing, and does not come back', async () => {
+	blocked.push({ hash: HASH, reason: 'Spam', createdAt: new Date(), deletedAt: null });
+	const { startedAt, ...answer } = (await list([
+		FILE,
+		{ ...FILE, hash: OTHER_HASH },
+	])) as unknown as {
+		startedAt: string;
+	};
+
+	expect(answer).toMatchObject({ missing: [HASH], blocked: [{ hash: HASH, reason: 'Spam' }] });
+	expect(getHashes(forsen)).toEqual([OTHER_HASH]);
+	expect(await finish(startedAt, 1)).toEqual({ status: 200, removed: 0 });
 });
 
 test('files that are missing or refused are reported, refused ones are kept', async () => {

@@ -21,6 +21,9 @@ export const confirmUpload = async (prisma: PrismaClient, storage: Storage, hash
 				await storage.delete(hash);
 			}
 		});
+		await storage.clearCache(hash).catch((err: unknown) => {
+			console.warn(`Could not clear the refused file ${hash} from the cache.`, err);
+		});
 
 		return { type: 'refused' as const, message: info.error };
 	}

@@ -47,15 +47,21 @@ export const deleteUnusedFiles = async (
 	for (const { hash } of files) {
 		try {
 			// The row comes back if the file can't be deleted.
-			await prisma.$transaction(async (tx) => {
+			const isDeleted = await prisma.$transaction(async (tx) => {
 				const { count } = await tx.file.deleteMany({ where: { hash, ...isUnused } });
 
 				if (count) {
 					await storage.delete(hash);
 				}
+
+				return count > 0;
 			});
+
+			if (isDeleted) {
+				await storage.clearCache(hash);
+			}
 		} catch (err) {
-			console.warn(`Could not delete the unused file ${hash}.`, err);
+			console.warn(`Could not fully delete the unused file ${hash}.`, err);
 		}
 	}
 };

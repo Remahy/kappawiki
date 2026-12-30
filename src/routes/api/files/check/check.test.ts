@@ -11,7 +11,9 @@ vi.mock('#lib/auth.server.ts', async () => {
 	const { createTestAuth } = await import('#lib/auth/auth.fixtures.ts');
 	return { auth: createTestAuth().auth };
 });
-vi.mock('#lib/prisma.server.ts', () => ({ default: { file: { findFirst: findFile } } }));
+vi.mock('#lib/prisma.server.ts', () => ({
+	default: { file: { findFirst: findFile }, blockedFile: { findUnique: () => null } },
+}));
 vi.mock('#lib/files/storage.server.ts', () => ({ storage: {} }));
 
 const FILE = { hash: HASH, size: 20 * MIB, start: START.toString('base64') };

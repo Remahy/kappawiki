@@ -88,6 +88,12 @@ npm run make-admin <Twitch ID>
 
 The Twitch ID is `accountId` in the `account` table.
 
+## Taking down a file
+
+Admins can open `/blocked-files` or click "Delete and block" on a file's page. The file is deleted for all wikis and can't be uploaded again. Uploaders can see the reason.
+
+To remove it from Cloudflare's cache too, set `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ZONE_ID`. The token only needs the Cache Purge permission.
+
 ## Registering a wiki
 
 Wikis can only log people in through KappaWiki after they have been registered:
