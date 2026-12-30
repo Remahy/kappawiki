@@ -4,6 +4,7 @@ import { removeExpiredLogins } from '#lib/auth/expiredLogins.ts';
 import { cleanUpUploads } from '#lib/files/abandonedUploads.ts';
 import { getMagika } from '#lib/files/detectType.ts';
 import { storage } from '#lib/files/storage.server.ts';
+import { deleteUnusedFiles } from '#lib/files/unusedFiles.ts';
 import prisma from '#lib/prisma.server.ts';
 
 const FIVE_MINUTES_IN_MS = 5 * 60 * 1000;
@@ -31,8 +32,9 @@ const cleanUpFiles = async () => {
 	}
 	try {
 		await cleanUpUploads(prisma, storage);
+		await deleteUnusedFiles(prisma, storage);
 	} catch (err) {
-		console.error('Could not clean up uploads.', err);
+		console.error('Could not clean up files.', err);
 	}
 };
 

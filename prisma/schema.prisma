@@ -46,6 +46,8 @@ model File {
   storedAt  DateTime? /// Empty until the file in storage has been checked.
   refusal   String? /// Why a file from before the checks isn't offered to other wikis.
 
+  unusedSince DateTime? /// When it was first seen that no wiki uses the file.
+
   @@map("file")
 }
 
