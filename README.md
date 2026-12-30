@@ -88,6 +88,28 @@ npm run make-admin <Twitch ID>
 
 The Twitch ID is `accountId` in the `account` table.
 
+## Storing files
+
+Wikis can store their files here, so that a file that several wikis use is only stored once. This needs a Cloudflare R2 bucket with a public address:
+
+1. Create a token for the bucket on Cloudflare: R2 > Overview > API Tokens > Manage. Choose "Object Read & Write", only for that bucket.
+2. Fill in the `CLOUDFLARE_R2_*` settings and `STATIC_DOMAIN` in `.env`, and run `docker compose up -d`.
+3. Check that `/api/files/limits` shows the upload limits.
+
+Browsers can only upload from addresses that the bucket allows. Add every wiki on Cloudflare, in the bucket's Settings > CORS Policy:
+
+```json
+[
+	{
+		"AllowedOrigins": ["https://forsen.wiki", "https://example.wiki"],
+		"AllowedMethods": ["GET", "PUT"],
+		"AllowedHeaders": ["content-type", "x-amz-checksum-sha256"]
+	}
+]
+```
+
+Then purge Cloudflare's cache for the bucket's address, or files from before may not load on the new wiki.
+
 ## Taking down a file
 
 Admins can open `/blocked-files` or click "Delete and block" on a file's page. The file is deleted for all wikis and can't be uploaded again. Everyone can see the reason in the activity of wikis that had the file.
