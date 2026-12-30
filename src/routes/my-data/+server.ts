@@ -14,26 +14,38 @@ export const GET: RequestHandler = async ({ request }) => {
 		error(401, 'Log in to download your data.');
 	}
 
-	const { sessions, accounts, oauthaccesstokens, ...user } = await prisma.user.findUniqueOrThrow({
-		where: { id: session.user.id },
-		select: {
-			id: true,
-			name: true,
-			image: true,
-			role: true,
-			createdAt: true,
-			updatedAt: true,
-			accounts: { select: { accountId: true } },
-			sessions: {
-				orderBy: { createdAt: 'asc' },
-				select: { createdAt: true, expiresAt: true, ipAddress: true, userAgent: true },
+	const { sessions, accounts, oauthaccesstokens, fileUses, ...user } =
+		await prisma.user.findUniqueOrThrow({
+			where: { id: session.user.id },
+			select: {
+				id: true,
+				name: true,
+				image: true,
+				role: true,
+				createdAt: true,
+				updatedAt: true,
+				accounts: { select: { accountId: true } },
+				sessions: {
+					orderBy: { createdAt: 'asc' },
+					select: { createdAt: true, expiresAt: true, ipAddress: true, userAgent: true },
+				},
+				oauthaccesstokens: {
+					orderBy: { createdAt: 'asc' },
+					select: { createdAt: true, oauthclient: { select: { name: true, uri: true } } },
+				},
+				fileUses: {
+					orderBy: { createdAt: 'asc' },
+					select: {
+						hash: true,
+						name: true,
+						isNSFW: true,
+						authorId: true,
+						createdAt: true,
+						wiki: { select: { name: true, uri: true } },
+					},
+				},
 			},
-			oauthaccesstokens: {
-				orderBy: { createdAt: 'asc' },
-				select: { createdAt: true, oauthclient: { select: { name: true, uri: true } } },
-			},
-		},
-	});
+		});
 
 	return json(
 		{
@@ -46,6 +58,7 @@ export const GET: RequestHandler = async ({ request }) => {
 				url: uri,
 				createdAt,
 			})),
+			files: fileUses.map(({ wiki, ...file }) => ({ ...file, wiki: wiki.name, url: wiki.uri })),
 		},
 		{
 			headers: {

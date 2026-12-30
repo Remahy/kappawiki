@@ -32,7 +32,7 @@ model Ban {
 }
 
 model File {
-  hash String @id /// SHA-256 in lowercase hex. Also the file's name in storage.
+  hash String @id /// SHA-256 in lowercase hex. Also the file's name in bucket.
 
   contentType String
   size        BigInt
@@ -64,7 +64,8 @@ model FileUse {
   isNSFW    Boolean @default(false)
 
   uploader   User?   @relation(fields: [uploaderId], references: [id], onDelete: SetNull)
-  uploaderId String? /// Only ever shown to the uploader.
+  uploaderId String?
+  authorId   String? /// The uploader's ID on that wiki.
 
   createdAt DateTime @default(now())
   listedAt  DateTime @default(now()) /// When the wiki last said that it has the file.

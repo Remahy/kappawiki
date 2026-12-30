@@ -7,6 +7,7 @@ import {
 } from 'better-auth/api';
 import { signJWT } from 'better-auth/plugins';
 import { z } from 'zod';
+import type { PrismaClient } from '../../generated/prisma/client.ts';
 
 // https://openid.net/specs/openid-risc-1_0-final.html#account-purged
 const ACCOUNT_PURGED = 'https://schemas.openid.net/secevent/risc/event-type/account-purged';
@@ -111,7 +112,7 @@ const deliverPurges = async (ctx: GenericEndpointContext) => {
 	);
 };
 
-export const accountRemoval = () =>
+export const accountRemoval = (prisma: PrismaClient) =>
 	({
 		id: 'account-removal',
 		schema: {
@@ -166,6 +167,10 @@ export const accountRemoval = () =>
 							{ field: 'userId', value: userId },
 							{ field: 'clientId', value: clientId },
 						],
+					});
+					await prisma.fileUse.updateMany({
+						where: { uploaderId: userId, clientId },
+						data: { uploaderId: null },
 					});
 					return ctx.json({ success: true });
 				}

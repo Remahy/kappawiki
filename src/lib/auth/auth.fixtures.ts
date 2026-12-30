@@ -43,6 +43,7 @@ export const createTestAuth = ({ origin = ORIGIN } = {}) => {
 		oauthClientAssertion: [] as Row[],
 		pendingPurge: [] as Row[],
 	};
+	const fileUses: Row[] = [];
 
 	vi.stubGlobal('fetch', async (input: string | URL | Request, init?: RequestInit) => {
 		const request = new Request(input, init);
@@ -64,6 +65,17 @@ export const createTestAuth = ({ origin = ORIGIN } = {}) => {
 		ban: {
 			findUnique: ({ where }: { where: { twitchId: string } }) =>
 				Promise.resolve(db.ban.find(({ twitchId }) => twitchId === where.twitchId) ?? null),
+		},
+		fileUse: {
+			updateMany: ({ where, data }: { where: Row; data: Row }) => {
+				fileUses
+					.filter(
+						({ uploaderId, clientId }) =>
+							uploaderId === where.uploaderId && clientId === where.clientId
+					)
+					.forEach((use) => Object.assign(use, data));
+				return Promise.resolve();
+			},
 		},
 	} as unknown as PrismaClient;
 
@@ -99,5 +111,5 @@ export const createTestAuth = ({ origin = ORIGIN } = {}) => {
 		return { twitchURL, callback, cookie: getCookies(callback) };
 	};
 
-	return { auth, db, findWhitelisted, logIn, send, sendToWiki, twitch };
+	return { auth, db, fileUses, findWhitelisted, logIn, send, sendToWiki, twitch };
 };
