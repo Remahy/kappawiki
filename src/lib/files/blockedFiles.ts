@@ -11,6 +11,7 @@ const deleteFile = async (prisma: PrismaClient, storage: Storage, hash: string) 
 		prisma.file.deleteMany({ where: { hash } }),
 	]);
 	await storage.delete(hash);
+	await storage.clearCache(hash);
 };
 
 export const blockFile = async (

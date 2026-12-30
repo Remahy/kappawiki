@@ -26,6 +26,7 @@ beforeEach(() => {
 	clients.splice(0, clients.length, { clientId: 'forsen', name: 'forsen.wiki' });
 	lists.splice(0, lists.length, { clientId: 'forsen', finishedAt: START });
 	storage.delete.mockReset().mockResolvedValue();
+	storage.clearCache.mockReset().mockResolvedValue();
 });
 
 test('a file is deleted after 30 days without a wiki', async () => {
@@ -41,6 +42,7 @@ test('a file is deleted after 30 days without a wiki', async () => {
 	await runOnDay(30);
 	expect(getHashes()).toEqual(['used', 'uploading']);
 	expect(storage.delete).toHaveBeenCalledExactlyOnceWith('unused');
+	expect(storage.clearCache).toHaveBeenCalledExactlyOnceWith('unused');
 });
 
 test('the 30 days start over when a wiki used the file in between', async () => {
@@ -92,6 +94,18 @@ test('one file that fails does not stop the others', async () => {
 	storage.delete.mockRejectedValueOnce(new Error('down'));
 	await runOnDay(30);
 	expect(storage.delete.mock.calls).toEqual([['fails'], ['works']]);
+	expect(warn).toHaveBeenCalledOnce();
+	warn.mockRestore();
+});
+
+test("a file stays deleted if Cloudflare's copy can't be cleared", async () => {
+	const warn = vi.spyOn(console, 'warn').mockReturnValue();
+	addFile('unused');
+	await runOnDay(0);
+
+	storage.clearCache.mockRejectedValueOnce(new Error('down'));
+	await runOnDay(30);
+	expect(getHashes()).toEqual([]);
 	expect(warn).toHaveBeenCalledOnce();
 	warn.mockRestore();
 });

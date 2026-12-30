@@ -37,6 +37,7 @@ const createTestStorage = () => ({
 	),
 	read: vi.fn((_hash: string): Promise<StoredFile | null> => Promise.resolve(null)),
 	delete: vi.fn((_hash: string) => Promise.resolve()),
+	clearCache: vi.fn((_hash: string) => Promise.resolve()),
 });
 
 const remove = <T>(rows: T[], isRemoved: (row: T) => boolean) => {

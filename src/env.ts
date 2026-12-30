@@ -33,6 +33,11 @@ export const variables = defineEnvVars({
 		description: 'Secret for the file storage.',
 	},
 	CLOUDFLARE_R2_BUCKET_NAME: { schema: optional, description: 'Bucket in the file storage.' },
+	CLOUDFLARE_API_TOKEN: {
+		schema: optional,
+		description: 'Clears deleted files from the cache. Only needs the Cache Purge permission.',
+	},
+	CLOUDFLARE_ZONE_ID: { schema: optional, description: 'Zone of STATIC_DOMAIN.' },
 	STATIC_DOMAIN: {
 		schema: optional,
 		public: true,

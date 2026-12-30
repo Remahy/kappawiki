@@ -15,12 +15,23 @@ export const CHECKED_BYTES = 16 * 1024;
 type NewFile = { hash: string; contentType: string; size: number };
 export type StoredFile = { contentType?: string; size: number; start: Uint8Array };
 
-type Settings = { endpoint: string; accessKeyId: string; secretAccessKey: string; bucket: string };
+type Settings = {
+	endpoint: string;
+	accessKeyId: string;
+	secretAccessKey: string;
+	bucket: string;
+	clearCache?: (hash: string) => Promise<void>;
+};
 
 export type Storage = ReturnType<typeof createStorage>;
 
 /** A file's name in storage is its hash. */
-export const createStorage = ({ endpoint, bucket, ...credentials }: Settings) => {
+export const createStorage = ({
+	endpoint,
+	bucket,
+	clearCache = () => Promise.resolve(),
+	...credentials
+}: Settings) => {
 	const s3 = new S3Client({
 		region: 'auto',
 		endpoint,
@@ -84,6 +95,9 @@ export const createStorage = ({ endpoint, bucket, ...credentials }: Settings) =>
 				throw err;
 			}
 		},
+
+		/** Removes the copies that people can still get after `delete`. */
+		clearCache,
 
 		delete: async (hash: string) => {
 			await s3.send(new DeleteObjectCommand({ Bucket: bucket, Key: hash }));

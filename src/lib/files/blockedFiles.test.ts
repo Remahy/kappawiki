@@ -23,6 +23,7 @@ beforeEach(() => {
 	files.length = 0;
 	uses.length = 0;
 	testFiles.storage.delete.mockReset().mockResolvedValue();
+	testFiles.storage.clearCache.mockReset().mockResolvedValue();
 });
 
 test('a blocked file is deleted from all wikis, others stay', async () => {
@@ -59,5 +60,18 @@ test('it is tried again while storage is down', async () => {
 	await runAfter(3);
 	expect(blocked[0].deletedAt).toBeInstanceOf(Date);
 	expect(warn).toHaveBeenCalledOnce();
+	warn.mockRestore();
+});
+
+test("it is tried again until Cloudflare's copy is gone", async () => {
+	const warn = vi.spyOn(console, 'warn').mockReturnValue();
+	await block();
+	testFiles.storage.clearCache.mockRejectedValueOnce(new Error('down'));
+	await runAfter(3);
+	expect(blocked[0].deletedAt).toBeNull();
+
+	await runAfter(3);
+	expect(blocked[0].deletedAt).toBeInstanceOf(Date);
+	expect(storage.clearCache).toHaveBeenCalledTimes(3);
 	warn.mockRestore();
 });
