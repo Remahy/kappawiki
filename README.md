@@ -21,6 +21,10 @@ npm run dev
 
 After changing Better Auth's plugins, run `npm run auth:generate`, `npm run prisma:migrate-dev` and `npm run prisma:generate`.
 
+### Files
+
+Files go to a local S3 mock instead of Cloudflare R2. Start it with `podman compose up -d s3mock` in the folder of [forsenwiki](https://github.com/Remahy/forsenwiki), so that both use the same one.
+
 ### Trying it with a wiki
 
 To log in to a wiki on your own computer through this server:

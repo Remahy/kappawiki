@@ -1,6 +1,8 @@
 import type { ServerInit } from '@sveltejs/kit/hooks';
 import { auth } from '#lib/auth.server.ts';
 import { removeExpiredLogins } from '#lib/auth/expiredLogins.ts';
+import { getMagika } from '#lib/files/detectType.ts';
+import { storage } from '#lib/files/storage.server.ts';
 import prisma from '#lib/prisma.server.ts';
 
 const FIVE_MINUTES_IN_MS = 5 * 60 * 1000;
@@ -23,6 +25,9 @@ const cleanUpLogins = async () => {
 
 // https://svelte.dev/docs/kit/hooks#init
 export const init: ServerInit = () => {
+	if (storage) {
+		getMagika().catch((err: unknown) => console.error('Could not load Magika.', err));
+	}
 	setInterval(() => {
 		void deliverPurges();
 		void cleanUpLogins();

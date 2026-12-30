@@ -12,7 +12,7 @@ COPY package.json package-lock.json .npmrc ./
 RUN npm ci --ignore-scripts
 
 COPY . .
-RUN npm rebuild @prisma/engines
+RUN npm rebuild @prisma/engines @tensorflow/tfjs-node
 RUN npx svelte-kit sync && npm run build
 RUN npm prune --omit=dev --ignore-scripts
 
@@ -23,6 +23,7 @@ ENV NODE_ENV=production
 COPY --from=build /app/package.json ./
 COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/build ./build
+COPY --from=build /app/magika ./magika
 
 # Used by the migrations, register-wikis and make-admin.
 COPY --from=build /app/prisma.config.ts ./
