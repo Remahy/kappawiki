@@ -64,6 +64,21 @@ test('leaves one wiki, and tells only that wiki', async () => {
 	});
 });
 
+test('leaving a wiki forgets who uploaded files there', async () => {
+	const { accept, db, fileUses, forsen, nymn, post, sendToWiki, userId } = await createLoggedIn();
+	sendToWiki.mockImplementation(accept);
+	fileUses.push(
+		{ clientId: forsen.clientId, uploaderId: userId },
+		{ clientId: forsen.clientId, uploaderId: 'viewer' },
+		{ clientId: nymn.clientId, uploaderId: userId }
+	);
+
+	await post('/leave-wiki', { clientId: forsen.clientId });
+
+	await vi.waitFor(() => expect(db.pendingPurge).toEqual([]));
+	expect(fileUses.map(({ uploaderId }) => uploaderId)).toEqual([null, 'viewer', userId]);
+});
+
 test('deletes the account everywhere, and tells every wiki', async () => {
 	const { accept, db, getSentURLs, post, sendToWiki } = await createLoggedIn();
 	sendToWiki.mockImplementation(accept);

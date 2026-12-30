@@ -38,7 +38,7 @@
 	const deleteEverything = async () => {
 		if (
 			!confirm(
-				`Delete your account on ${SITE_NAME} and all wikis? Your account will be anonymized.`
+				`Delete your account on ${SITE_NAME} and all wikis? Your edits and uploads stay, anonymized.`
 			)
 		) {
 			return;

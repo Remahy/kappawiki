@@ -10,7 +10,7 @@
 <Head title="My files" />
 
 <h1>My files</h1>
-<p>Only you can see this list. To remove a file, open it on the wiki.</p>
+<p>To remove a file, open it on the wiki.</p>
 {#if data.files.length}
 	<ul class="grid w-full max-w-6xl grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
 		{#each data.files as file (`${file.hash}:${file.clientId}`)}

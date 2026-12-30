@@ -133,7 +133,7 @@ export const createAuth = ({
 					getBan: (userId) => getBan(prisma, userId),
 				})
 			),
-			accountRemoval(),
+			accountRemoval(prisma),
 			wikiAuthentication(),
 		],
 	});
