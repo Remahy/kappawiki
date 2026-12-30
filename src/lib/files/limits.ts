@@ -30,3 +30,13 @@ export const LIMITS = {
 	},
 	moderatorMaxBytes: 5 * GIB,
 };
+
+const { image, video, audio, document } = LIMITS;
+const GROUPS = [image, video, audio, document];
+
+export const ALLOWED_TYPES = GROUPS.flatMap(({ types }) => types);
+
+export const getMaxBytes = (contentType: string, isModerator: boolean) =>
+	isModerator
+		? LIMITS.moderatorMaxBytes
+		: (GROUPS.find(({ types }) => types.includes(contentType))?.maxBytes ?? 0);

@@ -8,7 +8,8 @@ import {
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
 export const UPLOAD_LINK_SECONDS = 60 * 60;
-const CHECKED_BYTES = 16 * 1024;
+/** How much of a file is needed to recognize it. */
+export const CHECKED_BYTES = 16 * 1024;
 
 export type StoredFile = { contentType?: string; size: number; start: Uint8Array };
 

@@ -1,10 +1,9 @@
 import { imageSize } from 'image-size';
 import { detectType, type Detection } from './detectType.ts';
-import { LIMITS } from './limits.ts';
+import { ALLOWED_TYPES, LIMITS } from './limits.ts';
 import type { StoredFile } from './storage.ts';
 
-const { image, video, audio, document } = LIMITS;
-const ALLOWED_TYPES = [image, video, audio, document].flatMap(({ types }) => types);
+const { image } = LIMITS;
 
 const getDimensions = (start: Uint8Array) => {
 	try {
