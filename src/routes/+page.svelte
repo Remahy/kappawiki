@@ -31,6 +31,7 @@
 	{/if}
 	{#if STATIC_DOMAIN}
 		<a href={resolve('/files')} class="underline">All files</a>
+		<a href={resolve('/my-files')} class="underline">My files</a>
 	{/if}
 	<a href={resolve('/my-data')} class="underline">Download my data</a>
 	<Accounts wikis={data.user.wikis} />
