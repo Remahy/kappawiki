@@ -73,7 +73,11 @@ const createTestPrisma = () => {
 		oauthClient: {
 			findMany: () =>
 				Promise.resolve(
-					clients.filter(({ clientId }) => !lists.some((list) => list.clientId === clientId))
+					clients.filter(
+						({ clientId }) =>
+							uses.some((use) => use.clientId === clientId) &&
+							!lists.some((list) => list.clientId === clientId)
+					)
 				),
 		},
 		user: {

@@ -164,7 +164,7 @@ Changes the file's name or NSFW mark, only on this wiki. Takes the `hash`, and `
 
 Removes a file from the wiki's files. Other wikis keep it. Takes the `hash`.
 
-A file that no wiki uses anymore is deleted after 30 days, or later if a registered wiki hasn't sent its `list` yet. Until then, it can still be claimed or added again.
+A file that no wiki uses anymore is deleted after 30 days, or later if a wiki with files here hasn't sent its full `list` yet. Until then, it can still be claimed or added again.
 
 The answer is `{ "isReleased": true }`, or `false` if the wiki didn't have the file.
 

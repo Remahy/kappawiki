@@ -17,7 +17,7 @@ const runOnDay = (day: number) =>
 
 const addFile = (hash: string, storedAt: Date | null = START) =>
 	files.push({ hash, createdAt: START, storedAt, unusedSince: null });
-const addUse = (hash: string) => uses.push({ hash, clientId: 'forsen', isNSFW: false });
+const addUse = (hash: string, clientId = 'forsen') => uses.push({ hash, clientId, isNSFW: false });
 const getHashes = () => files.map(({ hash }) => hash);
 
 beforeEach(() => {
@@ -60,21 +60,26 @@ test('the 30 days start over when a wiki used the file in between', async () => 
 	expect(getHashes()).toEqual([]);
 });
 
-test('nothing is deleted until every wiki has sent its list', async () => {
+test('nothing is deleted until every wiki with files has sent its list', async () => {
 	const log = vi.spyOn(console, 'log').mockReturnValue();
-	clients.push({ clientId: 'nymn', name: 'nymn.kappa.wiki' });
+	clients.push(
+		{ clientId: 'nymn', name: 'nymn.kappa.wiki' },
+		{ clientId: 'other', name: 'only-login.kappa.wiki' }
+	);
 	addFile('unused');
+	addFile('used');
+	addUse('used', 'nymn');
 	await runOnDay(0);
 	expect(log).not.toHaveBeenCalled();
 
 	await runOnDay(40);
-	expect(getHashes()).toEqual(['unused']);
+	expect(getHashes()).toEqual(['unused', 'used']);
 	expect(storage.delete).not.toHaveBeenCalled();
 	expect(log).toHaveBeenCalledExactlyOnceWith(expect.stringMatching(/: nymn\.kappa\.wiki$/));
 
 	lists.push({ clientId: 'nymn', finishedAt: START });
 	await runOnDay(41);
-	expect(getHashes()).toEqual([]);
+	expect(getHashes()).toEqual(['used']);
 	log.mockRestore();
 });
 

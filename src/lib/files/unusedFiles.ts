@@ -28,7 +28,7 @@ export const deleteUnusedFiles = async (
 	const [files, wikis] = await Promise.all([
 		prisma.file.findMany({ where: isUnused, select: { hash: true } }),
 		prisma.oauthClient.findMany({
-			where: { fileList: null },
+			where: { fileList: null, fileUses: { some: {} } },
 			select: { clientId: true, name: true },
 		}),
 	]);
