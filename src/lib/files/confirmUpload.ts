@@ -27,7 +27,7 @@ export const confirmUpload = async (prisma: PrismaClient, storage: Storage, hash
 
 	const file = await prisma.file.update({
 		where: { hash },
-		data: { width: null, height: null, ...info, storedAt: new Date() },
+		data: { width: null, height: null, ...info, storedAt: new Date(), refusal: null },
 		select: { contentType: true, width: true, height: true, detection: true },
 	});
 

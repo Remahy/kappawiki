@@ -4,7 +4,7 @@ import { registerWikis } from './registerWikis.ts';
 import { createTestAuth, ORIGIN } from './auth.fixtures.ts';
 
 const FORSEN = { name: 'forsen.wiki', url: 'https://forsen.wiki' };
-const NYMN = { name: 'nymn.wiki', url: 'https://nymn.wiki' };
+const NYMN = { name: 'nymn.kappa.wiki', url: 'https://nymn.kappa.wiki' };
 const DAY_IN_MS = 24 * 60 * 60 * 1000;
 
 const createLoggedIn = async () => {
@@ -73,7 +73,7 @@ test('deletes the account everywhere, and tells every wiki', async () => {
 	await vi.waitFor(() => expect(db.pendingPurge).toEqual([]));
 	expect(getSentURLs()).toEqual([
 		'https://forsen.wiki/security-events',
-		'https://nymn.wiki/security-events',
+		'https://nymn.kappa.wiki/security-events',
 	]);
 	expect(db.user).toEqual([]);
 	expect(db.session).toEqual([]);

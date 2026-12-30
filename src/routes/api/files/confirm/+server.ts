@@ -21,6 +21,7 @@ export const POST: RequestHandler = async ({ request }) => {
 			file: {
 				select: {
 					storedAt: true,
+					refusal: true,
 					contentType: true,
 					width: true,
 					height: true,
@@ -34,9 +35,9 @@ export const POST: RequestHandler = async ({ request }) => {
 		error(404, 'This wiki has not claimed the file.');
 	}
 
-	const { storedAt, ...file } = use.file;
+	const { storedAt, refusal, ...file } = use.file;
 
-	if (storedAt) {
+	if (storedAt && !refusal) {
 		return json(file);
 	}
 

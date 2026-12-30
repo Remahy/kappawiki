@@ -26,7 +26,7 @@ export const checkUpload = async (
 	{ hash, size, start, isModerator }: z.infer<typeof uploadSchema>
 ) => {
 	const stored = await prisma.file.findFirst({
-		where: { hash, storedAt: { not: null } },
+		where: { hash, storedAt: { not: null }, refusal: null },
 		select: { contentType: true, width: true, height: true, detection: true },
 	});
 

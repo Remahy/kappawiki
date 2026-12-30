@@ -44,6 +44,9 @@ model File {
 
   createdAt DateTime  @default(now())
   storedAt  DateTime? /// Empty until the file in storage has been checked.
+  refusal   String? /// Why a file from before the checks isn't offered to other wikis.
+
+  unusedSince DateTime? /// When it was first seen that no wiki uses the file.
 
   @@map("file")
 }
@@ -64,11 +67,22 @@ model FileUse {
   uploaderId String? /// Only ever shown to the uploader.
 
   createdAt DateTime @default(now())
+  listedAt  DateTime @default(now()) /// When the wiki last said that it has the file.
 
   @@id([hash, clientId])
   @@index([clientId])
   @@index([uploaderId])
   @@map("fileUse")
+}
+
+/// When a wiki last sent all its files.
+model FileList {
+  wiki     OauthClient @relation(fields: [clientId], references: [clientId], onDelete: Cascade)
+  clientId String      @id
+
+  finishedAt DateTime
+
+  @@map("fileList")
 }
 
 // User, Session, Account and Verification: https://better-auth.com/docs/concepts/database#core-schema
@@ -210,6 +224,7 @@ model OauthClient {
 
   pendingpurges PendingPurge[]
   fileUses      FileUse[]
+  fileList      FileList?
 
   @@unique([clientId])
   @@index([userId])
