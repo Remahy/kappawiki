@@ -1,24 +1,9 @@
 import { imageSize } from 'image-size';
 import { detectType, type Detection } from './detectType.ts';
+import { ALLOWED_TYPES, LIMITS } from './limits.ts';
 import type { StoredFile } from './storage.ts';
 
-const IMAGE_MAX_SIDE = 10_000;
-
-const IMAGES = ['image/gif', 'image/jpeg', 'image/png', 'image/webp'];
-const ALLOWED_TYPES = [
-	...IMAGES,
-	'video/mp4',
-	'video/webm',
-	'audio/aac',
-	'audio/mpeg',
-	'audio/webm',
-	'text/plain',
-	'text/csv',
-	'text/markdown',
-	'text/vtt',
-	'application/msword',
-	'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-];
+const { image } = LIMITS;
 
 const getDimensions = (start: Uint8Array) => {
 	try {
@@ -45,7 +30,7 @@ export const getFileInfo = async (start: Uint8Array): Promise<FileInfo | { error
 		return { error: 'Unsupported file type.' };
 	}
 
-	if (!IMAGES.includes(contentType)) {
+	if (!image.types.includes(contentType)) {
 		return { contentType, detection };
 	}
 
@@ -55,33 +40,29 @@ export const getFileInfo = async (start: Uint8Array): Promise<FileInfo | { error
 		return { error: "Couldn't read the image's width and height." };
 	}
 
-	if (Math.max(dimensions.width, dimensions.height) > IMAGE_MAX_SIDE) {
+	if (dimensions.width > image.maxWidth || dimensions.height > image.maxHeight) {
 		return {
-			error: `The image is ${dimensions.width}x${dimensions.height}. Max is ${IMAGE_MAX_SIDE}x${IMAGE_MAX_SIDE}.`,
+			error: `The image is ${dimensions.width}x${dimensions.height}. Max is ${image.maxWidth}x${image.maxHeight}.`,
 		};
 	}
 
 	return { contentType, ...dimensions, detection };
 };
 
-/** Whether the file in storage really is what it was announced as. */
-export const checkStoredFile = async (
-	file: StoredFile,
-	expectedType: string
-): Promise<(FileInfo & { size: number }) | { error: string }> => {
-	const info = await getFileInfo(file.start);
+export const checkStoredFile = async ({
+	contentType,
+	size,
+	start,
+}: StoredFile): Promise<(FileInfo & { size: number }) | { error: string }> => {
+	const info = await getFileInfo(start);
 
 	if ('error' in info) {
 		return info;
 	}
 
-	if (info.contentType !== expectedType) {
-		return { error: `The file is ${info.contentType}, not ${expectedType}.` };
+	if (contentType !== info.contentType) {
+		return { error: `The file is ${info.contentType}, but was stored as ${contentType}.` };
 	}
 
-	if (file.contentType !== expectedType) {
-		return { error: `The file was stored as ${file.contentType}, not ${expectedType}.` };
-	}
-
-	return { ...info, size: file.size };
+	return { ...info, size };
 };

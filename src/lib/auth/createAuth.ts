@@ -6,6 +6,7 @@ import type { PrismaClient } from '../../generated/prisma/client.ts';
 import { accountRemoval } from './accountRemoval.ts';
 import { getBan } from './bans.ts';
 import { twitch } from './twitch.ts';
+import { wikiAuthentication } from './wikiAuthentication.ts';
 import { getWikiLoginOptions } from './wikiLogin.ts';
 
 const DAY_IN_SECONDS = 60 * 60 * 24;
@@ -134,6 +135,7 @@ export const createAuth = ({
 				})
 			),
 			accountRemoval(),
+			wikiAuthentication(),
 		],
 	});
 };

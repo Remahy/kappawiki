@@ -13,8 +13,8 @@ const png = (width: number, height: number) => {
 
 const text = (value: string) => new TextEncoder().encode(value);
 
-const check = (start: Uint8Array, expectedType: string, contentType = expectedType) =>
-	checkStoredFile({ contentType, size: 5000, start }, expectedType);
+const check = (start: Uint8Array, contentType: string) =>
+	checkStoredFile({ contentType, size: 5000, start });
 
 const PROSE = 'Today we went to the store and bought some milk, and forsen played a game. '.repeat(
 	5
@@ -52,12 +52,9 @@ test('a web page, a program and an old Office file that is no document are refus
 	expect(await check(oldOffice, 'application/msword')).toEqual(error);
 });
 
-test('another type than announced, or than it was stored as, is refused', async () => {
-	expect(await check(png(1, 1), 'image/jpeg')).toEqual({
-		error: 'The file is image/png, not image/jpeg.',
-	});
-	expect(await check(png(1, 1), 'image/png', 'text/html')).toEqual({
-		error: 'The file was stored as text/html, not image/png.',
+test('a file that was stored as another type is refused', async () => {
+	expect(await check(png(1, 1), 'text/html')).toEqual({
+		error: 'The file is image/png, but was stored as text/html.',
 	});
 });
 
