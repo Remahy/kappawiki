@@ -1,24 +1,10 @@
 import { imageSize } from 'image-size';
 import { detectType, type Detection } from './detectType.ts';
+import { LIMITS } from './limits.ts';
 import type { StoredFile } from './storage.ts';
 
-const IMAGE_MAX_SIDE = 10_000;
-
-const IMAGES = ['image/gif', 'image/jpeg', 'image/png', 'image/webp'];
-const ALLOWED_TYPES = [
-	...IMAGES,
-	'video/mp4',
-	'video/webm',
-	'audio/aac',
-	'audio/mpeg',
-	'audio/webm',
-	'text/plain',
-	'text/csv',
-	'text/markdown',
-	'text/vtt',
-	'application/msword',
-	'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-];
+const { image, video, audio, document } = LIMITS;
+const ALLOWED_TYPES = [image, video, audio, document].flatMap(({ types }) => types);
 
 const getDimensions = (start: Uint8Array) => {
 	try {
@@ -45,7 +31,7 @@ export const getFileInfo = async (start: Uint8Array): Promise<FileInfo | { error
 		return { error: 'Unsupported file type.' };
 	}
 
-	if (!IMAGES.includes(contentType)) {
+	if (!image.types.includes(contentType)) {
 		return { contentType, detection };
 	}
 
@@ -55,9 +41,9 @@ export const getFileInfo = async (start: Uint8Array): Promise<FileInfo | { error
 		return { error: "Couldn't read the image's width and height." };
 	}
 
-	if (Math.max(dimensions.width, dimensions.height) > IMAGE_MAX_SIDE) {
+	if (dimensions.width > image.maxWidth || dimensions.height > image.maxHeight) {
 		return {
-			error: `The image is ${dimensions.width}x${dimensions.height}. Max is ${IMAGE_MAX_SIDE}x${IMAGE_MAX_SIDE}.`,
+			error: `The image is ${dimensions.width}x${dimensions.height}. Max is ${image.maxWidth}x${image.maxHeight}.`,
 		};
 	}
 
