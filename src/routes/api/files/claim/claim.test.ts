@@ -27,6 +27,7 @@ const FILE = {
 	contentId: 'content-1',
 	name: 'forsenE',
 	uploaderId: 'viewer',
+	authorId: 'author-1',
 };
 const PNG_INFO = {
 	contentType: 'image/png',
@@ -76,6 +77,7 @@ test('a new file is claimed, uploaded and confirmed', async () => {
 			name: 'forsenE',
 			isNSFW: false,
 			uploaderId: 'viewer',
+			authorId: 'author-1',
 			listedAt: expect.any(Date) as Date,
 		},
 	]);
@@ -117,10 +119,10 @@ test('claiming again replaces the earlier claim', async () => {
 	expect(uses).toEqual([expect.objectContaining({ contentId: 'content-2', name: 'new name' })]);
 });
 
-test('an uploader that no longer exists is left out', async () => {
+test('an uploader that no longer exists is left out, except for their ID on the wiki', async () => {
 	await claim({ ...FILE, uploaderId: 'deleted' });
 
-	expect(uses).toEqual([expect.objectContaining({ uploaderId: null })]);
+	expect(uses).toEqual([expect.objectContaining({ uploaderId: null, authorId: 'author-1' })]);
 });
 
 test('a file that is too large is not claimed', async () => {

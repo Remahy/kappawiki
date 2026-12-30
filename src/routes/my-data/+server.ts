@@ -39,6 +39,7 @@ export const GET: RequestHandler = async ({ request }) => {
 						hash: true,
 						name: true,
 						isNSFW: true,
+						authorId: true,
 						createdAt: true,
 						wiki: { select: { name: true, uri: true } },
 					},

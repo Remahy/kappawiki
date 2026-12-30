@@ -9,6 +9,7 @@ export const newUseFields = {
 	name: nameSchema,
 	isNSFW: z.boolean().default(false),
 	uploaderId: z.string().nullable().default(null),
+	authorId: z.string().min(1).max(255).nullable().default(null),
 };
 
 export const addSchema = z.object({
@@ -30,6 +31,7 @@ type NewUse = {
 	name: string;
 	isNSFW: boolean;
 	uploaderId: string | null;
+	authorId: string | null;
 };
 
 export const prepareUse = async (

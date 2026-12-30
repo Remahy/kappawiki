@@ -11,7 +11,7 @@ export const claimUpload = async (
 	prisma: PrismaClient,
 	storage: Storage,
 	clientId: string,
-	{ contentId, name, isNSFW, uploaderId, ...upload }: z.infer<typeof claimSchema>
+	{ contentId, name, isNSFW, uploaderId, authorId, ...upload }: z.infer<typeof claimSchema>
 ) => {
 	const { hash, size } = upload;
 	const result = await checkUpload(prisma, upload);
@@ -27,6 +27,7 @@ export const claimUpload = async (
 		name,
 		isNSFW,
 		uploaderId,
+		authorId,
 	});
 
 	if (result.isStored) {

@@ -92,7 +92,8 @@ Adds a file to the wiki's files. Takes everything that `check` takes and does th
 	"contentId": "cmb1x2y3z",
 	"name": "forsenE",
 	"isNSFW": false,
-	"uploaderId": "kJ2n…"
+	"uploaderId": "kJ2n…",
+	"authorId": "cm9a8b7c6"
 }
 ```
 
@@ -100,6 +101,7 @@ Adds a file to the wiki's files. Takes everything that `check` takes and does th
 - `name`: the file's name on the wiki, at most 255 characters.
 - `isNSFW`: can be left out.
 - `uploaderId`: the uploader's KappaWiki ID (`sub` in the login). Can be left out. An ID that doesn't exist is ignored.
+- `authorId`: the uploader's ID on the wiki. Can be left out. KappaWiki keeps it when they delete their account, so it must not say who they are.
 
 The answer is the one from `check`, and:
 
@@ -138,11 +140,12 @@ Adds a file that KappaWiki already has, for example from another wiki. Unlike `c
 {
 	"hash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
 	"contentId": "cmb1x2y3z",
-	"uploaderId": "kJ2n…"
+	"uploaderId": "kJ2n…",
+	"authorId": "cm9a8b7c6"
 }
 ```
 
-`uploaderId` is whoever added it, and can be left out. `name` and `isNSFW` can be sent too, like in `claim`. Without a `name`, the file keeps the name from the wiki that had it first.
+`uploaderId` and `authorId` are whoever added it, and can be left out. `name` and `isNSFW` can be sent too, like in `claim`. Without a `name`, the file keeps the name from the wiki that had it first.
 
 ```json
 {
@@ -223,6 +226,7 @@ Send up to 100 files at a time:
 			"name": "forsenE",
 			"isNSFW": false,
 			"uploaderId": "kJ2n…",
+			"authorId": "cm9a8b7c6",
 			"createdAt": "2026-03-24T10:00:00.000Z"
 		}
 	]

@@ -28,6 +28,7 @@ const FILE = {
 	contentId: 'content-1',
 	name: 'forsenE',
 	uploaderId: 'viewer',
+	authorId: 'author-1',
 	createdAt: CREATED_AT,
 };
 const STORED = { contentType: 'image/png', size: 5000, start: START };
@@ -94,6 +95,7 @@ test('an unknown file is read from storage, a known one is not', async () => {
 			name: 'new name',
 			isNSFW: true,
 			uploaderId: null,
+			authorId: 'author-1',
 			createdAt: new Date(CREATED_AT),
 			listedAt: expect.any(Date) as Date,
 		},
