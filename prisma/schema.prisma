@@ -31,6 +31,46 @@ model Ban {
   @@map("ban")
 }
 
+model File {
+  hash String @id /// SHA-256 in lowercase hex. Also the file's name in storage.
+
+  contentType String
+  size        BigInt
+  width       Int?
+  height      Int?
+  detection   Json? /// How the type was recognized.
+
+  uses FileUse[]
+
+  createdAt DateTime  @default(now())
+  storedAt  DateTime? /// Empty until the file in storage has been checked.
+
+  @@map("file")
+}
+
+/// One for each wiki that uses the file.
+model FileUse {
+  file File   @relation(fields: [hash], references: [hash], onDelete: Restrict)
+  hash String
+
+  wiki     OauthClient @relation(fields: [clientId], references: [clientId], onDelete: Restrict)
+  clientId String
+
+  contentId String /// The file's ID on that wiki.
+  name      String
+  isNSFW    Boolean @default(false)
+
+  uploader   User?   @relation(fields: [uploaderId], references: [id], onDelete: SetNull)
+  uploaderId String? /// Only ever shown to the uploader.
+
+  createdAt DateTime @default(now())
+
+  @@id([hash, clientId])
+  @@index([clientId])
+  @@index([uploaderId])
+  @@map("fileUse")
+}
+
 // User, Session, Account and Verification: https://better-auth.com/docs/concepts/database#core-schema
 
 model User {
@@ -52,6 +92,7 @@ model User {
   oauthconsents      OauthConsent[]
 
   bansGiven Ban[]
+  fileUses  FileUse[]
 
   @@unique([email])
   @@map("user")
@@ -168,6 +209,7 @@ model OauthClient {
   oauthconsents                    OauthConsent[]
 
   pendingpurges PendingPurge[]
+  fileUses      FileUse[]
 
   @@unique([clientId])
   @@index([userId])
