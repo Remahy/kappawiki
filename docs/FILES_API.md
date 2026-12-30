@@ -128,6 +128,8 @@ Checks the uploaded file. Until then, it doesn't count as stored.
 
 The answer has `contentType`, `width`, `height` and `detection`, like the one from `check`. A file that is refused (`422`) is deleted, together with the claim. Confirming a file twice does no harm.
 
+A claim that isn't confirmed within 24 hours is removed, unless the file was uploaded after all.
+
 ## `POST /api/files/add`
 
 Adds a file that KappaWiki already has, for example from another wiki. Unlike `claim`, it doesn't need the file itself.

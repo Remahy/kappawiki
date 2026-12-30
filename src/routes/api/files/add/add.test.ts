@@ -44,7 +44,14 @@ beforeAll(async () => {
 });
 
 beforeEach(() => {
-	files.splice(0, files.length, { hash: HASH, size: 5000n, storedAt: new Date(), ...INFO });
+	const now = new Date();
+	files.splice(0, files.length, {
+		hash: HASH,
+		size: 5000n,
+		createdAt: now,
+		storedAt: now,
+		...INFO,
+	});
 	uses.splice(0, uses.length, {
 		hash: HASH,
 		clientId: forsen.split(':')[0],

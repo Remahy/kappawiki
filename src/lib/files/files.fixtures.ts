@@ -11,7 +11,7 @@ export const PNG = Buffer.from(
 export const START = Buffer.concat([PNG, Buffer.alloc(16 * 1024 - PNG.length)]);
 export const HASH = 'a'.repeat(64);
 
-type FileRow = { hash: string; storedAt: Date | null } & Record<string, unknown>;
+type FileRow = { hash: string; createdAt: Date; storedAt: Date | null } & Record<string, unknown>;
 type UseRow = { hash: string; clientId: string; isNSFW: boolean } & Record<string, unknown>;
 type ByHash = { where: { hash: string } };
 type ByWiki = { where: { hash: string; clientId?: string } };
@@ -72,12 +72,16 @@ const createTestPrisma = () => {
 						: null
 				);
 			},
+			findMany: ({ where }: { where: { createdAt: { lt: Date } } }) =>
+				Promise.resolve(
+					files.filter(({ storedAt, createdAt }) => !storedAt && createdAt < where.createdAt.lt)
+				),
 			upsert: ({ where, create, update }: ByHash & { create: FileRow; update: object }) => {
 				const file = findFile(where.hash);
 				if (file) {
 					Object.assign(file, update);
 				} else {
-					files.push({ ...create, storedAt: null });
+					files.push({ ...create, createdAt: new Date(), storedAt: null });
 				}
 				return Promise.resolve();
 			},
