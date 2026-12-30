@@ -165,3 +165,42 @@ Changes the file's name or NSFW mark, only on this wiki. Takes the `hash`, and `
 Removes a file from the wiki's files. Other wikis keep it. Takes the `hash`.
 
 The answer is `{ "isReleased": true }`, or `false` if the wiki didn't have the file.
+
+## `POST /api/files/search`
+
+Finds files on the other wikis that this wiki doesn't have yet. To use one, `add` it.
+
+```json
+{
+	"query": "forsen",
+	"types": ["image"],
+	"order": "newest",
+	"after": null
+}
+```
+
+- `query`: part of the name, or the whole hash. Without it, all files are listed.
+- `types`: `image`, `video`, `audio` or `document`. Without it, all types.
+- `order`: `newest` (default) or `oldest`.
+- `after`: the `next` from the previous answer, for the next page.
+
+```json
+{
+	"files": [
+		{
+			"hash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+			"name": "forsenE",
+			"contentType": "image/png",
+			"size": 52100,
+			"width": 640,
+			"height": 480,
+			"isNSFW": false,
+			"createdAt": "2026-12-30T10:00:00.000Z",
+			"wikis": [{ "name": "forsen.wiki", "url": "https://forsen.wiki" }]
+		}
+	],
+	"next": null
+}
+```
+
+There are 50 files on a page. `next` is `null` on the last one.
