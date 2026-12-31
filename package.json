@@ -23,6 +23,7 @@
 		"check-magika": "node scripts/updateMagika.ts --check",
 		"update-magika": "node scripts/updateMagika.ts",
 		"make-admin": "node scripts/makeAdmin.ts",
+		"new-secret": "node scripts/newSecret.ts",
 		"register-local-wiki": "node scripts/registerLocalWiki.ts",
 		"register-wikis": "node scripts/registerWikis.ts"
 	},

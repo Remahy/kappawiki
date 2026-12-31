@@ -70,3 +70,21 @@ export const registerWikis = (auth: ReturnType<typeof createAuth>, wikis: Wiki[]
 
 		return results;
 	});
+
+/** The old secret stops working right away. Returns null if no wiki has this name. */
+export const replaceSecret = (auth: ReturnType<typeof createAuth>, name: string) =>
+	withAdmin(auth, async (headers) => {
+		const registered = (await auth.api.getOAuthClients({ headers })) ?? [];
+		const wiki = registered.find(({ client_name }) => client_name === name);
+
+		if (!wiki) {
+			return null;
+		}
+
+		const { client_id, client_secret } = await auth.api.rotateClientSecret({
+			headers,
+			body: { client_id: wiki.client_id },
+		});
+
+		return { name, clientId: client_id, clientSecret: client_secret };
+	});

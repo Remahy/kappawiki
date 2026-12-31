@@ -25,7 +25,7 @@ COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/build ./build
 COPY --from=build /app/magika ./magika
 
-# Used by the migrations, register-wikis and make-admin.
+# Used by the migrations, register-wikis, new-secret and make-admin.
 COPY --from=build /app/prisma.config.ts ./
 COPY --from=build /app/prisma ./prisma
 COPY --from=build /app/scripts ./scripts

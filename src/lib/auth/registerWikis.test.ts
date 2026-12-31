@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { decodeJwt } from 'jose';
 import { afterEach, expect, test, vi } from 'vitest';
-import { registerWikis } from './registerWikis.ts';
+import { registerWikis, replaceSecret } from './registerWikis.ts';
 import { createTestAuth, getCookies, ORIGIN } from './auth.fixtures.ts';
 
 const FORSEN = { name: 'forsen.wiki', url: 'https://forsen.wiki' };
@@ -74,6 +74,35 @@ test('registers a wiki once, and updates it after that', async () => {
 			enableEndSession: true,
 		},
 	]);
+});
+
+test('a new secret replaces the old one, and nobody is logged out', async () => {
+	const testAuth = createTestAuth();
+	const { auth, db, logIn, send } = testAuth;
+	const [forsen, nymn] = await registerWikis(auth, [FORSEN, NYMN]);
+	const { cookie } = await logIn();
+	const { headers } = await send(getAuthorizePath(FORSEN, forsen), { headers: { cookie } });
+	const url = headers.get('location') ?? '';
+	const { access_token } = await getTokens(testAuth, FORSEN, forsen, url);
+	const secrets = db.oauthClient.map(({ clientSecret }) => clientSecret);
+
+	const replaced = await replaceSecret(auth, 'forsen.wiki');
+
+	expect(replaced).toMatchObject({ name: 'forsen.wiki', clientId: forsen.clientId });
+	expect((await sendFromWiki(testAuth, forsen, 'introspect', { token: access_token })).status).toBe(
+		401
+	);
+	expect(await isActive(testAuth, replaced as Client, access_token)).toBe(true);
+	expect(db.oauthClient[0].clientSecret).not.toBe(secrets[0]);
+	expect(db.oauthClient[1]).toMatchObject({ clientId: nymn.clientId, clientSecret: secrets[1] });
+	expect(db.user).toHaveLength(1);
+});
+
+test('no new secret for a wiki that is not registered', async () => {
+	const { auth } = createTestAuth();
+	await registerWikis(auth, [FORSEN]);
+
+	expect(await replaceSecret(auth, 'nymn.kappa.wiki')).toBeNull();
 });
 
 test('leaves no admin behind, and no wiki belongs to one', async () => {
