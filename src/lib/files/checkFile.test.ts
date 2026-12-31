@@ -39,7 +39,7 @@ test.each([
 	expect(await getFileInfo(text(content))).toMatchObject({ contentType });
 });
 
-test('a web page, a program and an old Office file that is no document are refused', async () => {
+test('a web page, a program and an old Office file are refused', async () => {
 	const error = { error: 'Unsupported file type.' };
 	const page =
 		'<!DOCTYPE html><html><head><title>Login</title></head><body><script>alert(1)</script></body></html>';
