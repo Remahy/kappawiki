@@ -4,16 +4,12 @@ import type { MagikaNode } from 'magika/node';
 
 export type Detection = { source: 'file-type' | 'magika'; label: string; score?: number };
 
-/** What Microsoft Office used before .docx, .xlsx and so on. */
-const OLD_OFFICE_FILE = 'application/x-cfb';
-
 const MAGIKA_TYPES: Record<string, string> = {
 	txt: 'text/plain',
 	csv: 'text/csv',
 	markdown: 'text/markdown',
 	vtt: 'text/vtt',
 	mp3: 'audio/mpeg',
-	doc: 'application/msword',
 	docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 };
 
@@ -49,7 +45,7 @@ export const detectType = async (
 ): Promise<Detection & { contentType: string | null }> => {
 	const found = await fileTypeFromBuffer(start);
 
-	if (found && found.mime !== OLD_OFFICE_FILE) {
+	if (found) {
 		return { contentType: found.mime, source: 'file-type', label: found.ext };
 	}
 

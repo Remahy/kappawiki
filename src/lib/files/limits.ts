@@ -23,7 +23,6 @@ export const LIMITS = {
 			'text/csv',
 			'text/markdown',
 			'text/vtt',
-			'application/msword',
 			'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
 		],
 		maxBytes: 10 * MIB,
