@@ -138,3 +138,11 @@ Wikis can only log people in through KappaWiki after they have been registered:
 The script writes to the database in `DATABASE_URL`, so run the migrations first. The site doesn't have to be running.
 
 When a wiki's address changes, update the list, deploy and run the script again. The ID and secret stay the same. Addresses must start with `https://`.
+
+If a wiki's secret is lost or leaked, make a new one the same way, with the wiki's name from the list:
+
+```sh
+npm run new-secret forsen.wiki
+```
+
+The old secret stops working right away. Put the new one in the wiki's `.env` and restart the wiki. Until then nobody can log in or upload files there, but people who are logged in stay logged in.
